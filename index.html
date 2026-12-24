@@ -204,13 +204,13 @@ body.touch #tr{right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-
  <div id="bl">
   <div id="slots"><div class="slot"><svg viewBox="0 0 24 24" style="color:#e2340e"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-7C10 8 11 9 11 11c1-2 2-5 1-9z" fill="currentColor"/><path d="M12 13c1 2 2.600 2.500 2.600 4.700a2.600 2.600 0 0 1-5.200 0C9.400 16 11 15 12 13z" fill="#fff" fill-opacity=".85"/></svg></div><div class="slot"><svg viewBox="0 0 24 24" style="color:#e2340e"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-7C10 8 11 9 11 11c1-2 2-5 1-9z" fill="currentColor"/><path d="M12 13c1 2 2.600 2.500 2.600 4.700a2.600 2.600 0 0 1-5.200 0C9.400 16 11 15 12 13z" fill="#fff" fill-opacity=".85"/></svg></div></div>
  </div>
- <div id="dash"><svg viewBox="0 0 300 108" aria-hidden="true"><defs><linearGradient id="dA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dc1"/><stop offset=".45" class="dc2"/><stop offset="1" class="dc3"/></linearGradient><linearGradient id="dS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2748"/><stop offset="1" stop-color="#070b1a"/></linearGradient></defs>
-  <path d="M4 108L20 66 44 58 40 108z M296 108L280 66 256 58 260 108z" fill="url(#dA)" stroke="#0b1430" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M30 108L48 40Q52 26 68 24H232Q248 26 252 40L270 108z" fill="url(#dA)" stroke="#0b1430" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M64 33H236Q242 35 244 42" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
-  <path d="M52 108Q58 52 150 50Q242 52 248 108z" fill="url(#dS)" stroke="#0b1430" stroke-width="3"/>
-  <path d="M66 106Q74 62 150 60Q226 62 234 106" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="9" stroke-dasharray="4 3.2" pathLength="180"/>
-  <path id="spA" d="M66 106Q74 62 150 60Q226 62 234 106" fill="none" stroke-width="9" stroke-dasharray="0 180" pathLength="180"/></svg>
+ <div id="dash"><svg viewBox="0 0 300 124" aria-hidden="true"><defs><linearGradient id="dA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dc1"/><stop offset=".45" class="dc2"/><stop offset="1" class="dc3"/></linearGradient><linearGradient id="dS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2748"/><stop offset="1" stop-color="#070b1a"/></linearGradient></defs>
+  <path d="M3 124L17 78 42 70 38 124z M297 124L283 78 258 70 262 124z" fill="url(#dA)" stroke="#0b1430" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M27 124L45 20Q48 5 64 4H236Q252 5 255 20L273 124z" fill="url(#dA)" stroke="#0b1430" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M62 10H238" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M44 124L53 58Q55 43 71 42H229Q245 43 247 58L256 124z" fill="url(#dS)" stroke="#0b1430" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M57 122L65 63Q67 54 77 54H223Q233 54 235 63L243 122" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="8" stroke-dasharray="4 3.2" pathLength="180"/>
+  <path id="spA" d="M57 122L65 63Q67 54 77 54H223Q233 54 235 63L243 122" fill="none" stroke-width="8" stroke-dasharray="0 180" pathLength="180"/></svg>
   <div id="gauge"><div id="gfill"></div></div><div id="spdT" class="num">0<small> km/h</small></div><div id="bbar"><i></i></div><div id="drb"><i></i></div></div>
  <div id="combo"><b class="num"></b><span></span></div>
  <div id="instHint">↑</div><div id="warn"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l21 37H3z" fill="#ff3b4e" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/><path d="M24 18v12M24 35v1" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div><div id="mash"><i>◀</i><i>▶</i></div>
@@ -332,6 +332,14 @@ body.touch #combo{left:calc(50% + 5.3vw);bottom:calc(min(230px,24vw)*.36 + 10px)
 .nf{color:#46608f}.nf input,.nf select,.nrow input{background:#fff;color:#17305f;border-color:#8fb8f0}.nf select:disabled{color:#17305f;background:#e4effd}.nrow input::placeholder{color:#7a90ba}
 .ncode{background:#17408f}.ncode span{color:#cfe2ff}#netList li{background:#fff;box-shadow:0 0 0 1px #b4d1f7}#netList li.me{background:#fff0b0}#netList span{color:#5872a3}#netList em{color:#0a8a4a}.nsw{border-color:#1f74ec;color:#1450b4;background:#fff}.nq{color:#1c62d6}#netMsg{color:#b03a00}.nlink{color:#1450b4}
 @media(max-height:460px){.tabs{margin:-10px -12px 8px}.tabs button{min-height:40px}.go,.go.alt,.gow .go.alt{box-shadow:0 0 0 2px #a84700,0 4px 0 1px #a84700}.go.alt,.gow .go.alt{box-shadow:0 0 0 2px #0f479f,0 4px 0 1px #0c3a85}.gow{padding-bottom:6px}}
+#gauge,body.touch #gauge{left:18.5%;top:12.5%;width:63%;height:15.5%;min-height:0;border-width:2px;border-radius:3px}
+#spdT,body.touch #spdT{bottom:11%;font-size:40px;text-shadow:none;transform:none;transition:color .16s}body.touch #spdT{font-size:clamp(24px,3.7vw,32px)}#spdT.bst{transform:none;text-shadow:none}
+#spdT small,body.touch #spdT small{position:absolute;right:21%;bottom:.35em;margin:0;font-size:11px}body.touch #spdT small{font-size:8.5px}
+#bbar{left:31%;right:31%;bottom:4%;height:4px;background:rgba(255,255,255,.12)}
+#drb{top:-9px;left:24%;right:24%;height:4px}
+#rank div{background:linear-gradient(90deg,rgba(12,24,60,.8) 55%,rgba(12,24,60,0));transition-duration:.2s;transition-timing-function:ease-out}#rank .me{background:linear-gradient(90deg,#1f6fe8 62%,rgba(31,111,232,0))}
+@media(max-aspect-ratio:1/1){body.touch #spdT{font-size:25px}body.touch #combo{bottom:calc(max(14px,env(safe-area-inset-bottom)) + min(118px,28vh) + 88px)}}
+#combo{margin-bottom:20px}body.touch #combo{margin-bottom:14px}
 #posT{text-shadow:none!important;background:none;color:#fff;filter:drop-shadow(0 2px 0 #16275c) drop-shadow(0 0 1.5px #16275c) drop-shadow(0 3px 5px rgba(0,0,0,.4))}#posT small{color:#ffe9a0}
 #tms{text-shadow:0 0 2px #16275c,0 1px 2px #16275c,0 2px 6px rgba(0,0,0,.5)}#tms span{text-shadow:inherit}
 #tDrift svg{width:50%;margin:0 0 12%}#tDrift b{bottom:12%}
@@ -2834,7 +2842,7 @@ function itemKart(k,inp,dt){ // out of control: spun round or floating in jelly
  else{if(k.isPlayer){const s=Math.sign(inp.steer);if(s&&s!==k.trapS){k.trapS=s;k.trapT-=.13*(k.kt.ab.esc||1);if(k.m.gel)k.m.gel.rotation.z=s*.12}}k.trapT-=dt*(k.kt.ab.esc||1);const q=Math.exp(-3.6*dt);k.vx*=q;k.vz*=q;if(k.trapT<=0){k.trapT=0;k.inv=1.6;pop3(k.x,k.y+1.6,k.z,20,[.5,1,.5])}}
  return {steer:0,up:false,down:false,drift:false,upEdge:false,boostEdge:false,human:inp.human,auto:inp.auto}}
 let hudIt='';
-const BOI=$('#tBoost').innerHTML,FACES={};let rkKey='';
+const BOI=$('#tBoost').innerHTML,FACES={};let rkKey='',rkT=0;
 function faceOf(k){const i=RIDERS.findIndex(r=>r.look===k.look),im=document.querySelector(`#riderSel [data-r="${i}"] img`);return im&&im.src||''}
 function rankHud(st){const el=$('#rank'),key=karts.map(k=>k.name+k.pw).join('|')+karts.length;if(key!==rkKey||(karts[0]&&(!karts[0].rkE||karts[0].rkE.parentNode!==el))){rkKey=key;el.textContent='';karts.forEach(k=>{const d=document.createElement('div'),b=document.createElement('b'),im=document.createElement('img'),s=document.createElement('span');im.alt='';const f=faceOf(k);if(f)im.src=f;im.style.background=TEAM?TC[k.tm]:k.color;s.textContent=k.name;if(TEAM)s.style.color=k.tm?'#a9ccff':'#ffb3ba';if(k===player)d.className='me';d.append(b,im,s);el.append(d);k.rkE=d;k.rkI=-1})}
  st.forEach((k,i)=>{if(k.rkI!==i&&k.rkE){k.rkI=i;k.rkE.style.setProperty('--i',i);k.rkE.firstChild.textContent=i+1}});el.style.setProperty('--n',st.length)}
@@ -3344,7 +3352,7 @@ function frame(now){
  HT('#lapT',LAPS>1?`${clamp(player.lap,1,LAPS)}<small>/${LAPS} 바퀴</small>`:`${Math.round(clamp((player.prog-N)/(FIN||N),0,1)*100)}<small>%</small>`);
  HT('#timeT',fmt(player.finished?player.ft:raceT));
  const st=standings(),pos=st.indexOf(player)+1;teamTick(st);HT('#posT',`${pos}<small>/${karts.length}</small>`);
- rankHud(st);
+ if((rkT-=dt)<=0||state!=='race'){rkT=.3;rankHud(st)}
  HT('#spdT',`${Math.round(Math.hypot(player.vx,player.vz)*3.6)}<small> km/h</small>`);{const v=clamp(Math.hypot(player.vx,player.vz)*3.6/320,0,1)*180;$('#spA').setAttribute('stroke-dasharray',spDash(v));const n=IT?(player.items.length?1:0):player.boosters,tb=$('#tBoost');if(tb.dataset.n!==''+n)tb.dataset.n=n}
  $('#gfill').style.transform=`scaleX(${(player.gauge/100).toFixed(3)})`;$('#gauge').classList.toggle('full',player.gauge>=100);
  document.querySelectorAll('.slot').forEach((el,i)=>el.classList.toggle('on',i<(IT?player.items.length:player.boosters)));itemHud();
