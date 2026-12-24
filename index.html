@@ -1720,7 +1720,7 @@ cs.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;myColor=b.datas
 // renderer
 const canvas=$('#gl');
 {const C=THREE.Color.prototype,sh=C.setHex,ss=C.setStyle,hs=C.setHSL;C.setHex=function(h){sh.call(this,h);return this.convertSRGBToLinear()};C.setStyle=function(v){ss.call(this,v);return this.convertSRGBToLinear()};C.setHSL=function(a,b,c){hs.call(this,a,b,c);return this.convertSRGBToLinear()}}
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=1.05;let pmrem=null,envRT=null,gradePass=null;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.debug.checkShaderErrors=false;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=1.05;let pmrem=null,envRT=null,gradePass=null;
 const LOWQ=matchMedia('(pointer:coarse)').matches;renderer.setPixelRatio(Math.min(devicePixelRatio,LOWQ?1.5:2));
 var composer=null,renderPass=null,bloomPass=null,HQ=!LOWQ;
 function initComposer(){try{if(!THREE.EffectComposer||!THREE.UnrealBloomPass)return;const RT=renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget?THREE.WebGLMultisampleRenderTarget:THREE.WebGLRenderTarget;
@@ -1758,7 +1758,8 @@ const roofG=new THREE.ExtrudeGeometry(roofShape,{depth:1,bevelEnabled:false});ro
 const G={s:new THREE.SphereGeometry(1,22,16),b:new THREE.BoxGeometry(1,1,1),c:new THREE.CylinderGeometry(1,1,1,20),h:new THREE.SphereGeometry(1,22,12,0,Math.PI*2,0,Math.PI*.5),r:roofG,k:new THREE.ConeGeometry(1,1,16)};
 const EXT={s:[1,1,1],b:[.5,.5,.5],c:[1,.5,1],h:[1,1,1],r:[1,.85,.5],k:[1,.5,1]};
 function part(par,type,mat,x,y,z,sx,sy,sz,t=.05,shadow=true){const m=new THREE.Mesh(G[type],mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=shadow;par.add(m);if(t){const e=EXT[type],o=new THREE.Mesh(G[type],OLM);o.scale.set(1+t/(sx*e[0]),1+t/(sy*e[1]),1+t/(sz*e[2]));m.add(o)}return m}
-function cTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=8;return t}
+let TXB=null; // textures made for the current track; released when the next one is built
+function cTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=8;if(TXB)TXB.push(t);return t}
 function noise(g,w,h,base,n,amt){g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*amt})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}}
 const glowTex=cTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(160,220,255,.8)');r.addColorStop(1,'rgba(60,140,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
 
@@ -2718,7 +2719,8 @@ function warm(){try{const ex=[];if(IT)for(const m of [IT.gelM,IT.shM,IT.chM,IT.c
  if(!window.NR){scene.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)){if(m.map&&m.map.image)renderer.initTexture(m.map)}});CULL.forEach(g=>g.sig=-1);cullProps(true);const p=player;camera.position.set(p.x-Math.sin(p.h)*9,p.y+4,p.z-Math.cos(p.h)*9);camera.lookAt(p.x,p.y+1,p.z);camera.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)}
  vis.forEach(([o,v])=>o.visible=v);ex.forEach(q=>scene.remove(q))}catch(e){console.warn(e)}}
 function setup(){
- if(scene)scene.traverse(o=>{if(o.geometry&&!Object.values(G).includes(o.geometry))o.geometry.dispose()});
+ if(scene)scene.traverse(o=>{if(o.geometry&&!Object.values(G).includes(o.geometry))o.geometry.dispose();if(o.isLight&&o.shadow&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}});
+ if(TXB)TXB.forEach(x=>x.dispose());TXB=[];
  buildTrack(TRACKS[trackKey]);loadBest();
  initSpeedFX();
  if(NET.roster)nGrid();else{karts=[];const tmn=TEAM?6:5,order=RIDERS.filter((r,i)=>i!==myRider).sort(()=>Math.random()-.5).sort((a,b)=>(HOME[b.k]===trackKey)-(HOME[a.k]===trackKey)).slice(0,tmn-1).sort(()=>Math.random()-.5),used=new Set([myKart]);
