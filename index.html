@@ -91,7 +91,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
   <div class="tabp hide" id="p-kart"><div class="modes" id="kmSel"><button data-m="speed"><b>스피드 카트</b><span>스피드전에서 타요</span></button><button data-m="item"><b>아이템 카트</b><span>아이템전에서 타요</span></button></div><div class="grid2" id="kartSel"></div><h2>카트 색</h2><div class="row" id="colorSel"></div></div>
   <div class="tabp hide" id="p-set">
   <h2>아이템전</h2><p class="note" style="margin:0 0 8px">길 위의 아이템 상자를 지나가면 아이템이 나와요. 상자 모양과 놓인 자리, 잘 나오는 아이템이 맵마다 달라요. 최대 2개까지 들고 있을 수 있어요. 젤리에 갇히면 좌우를 번갈아 눌러 빨리 빠져나와요.</p><dl class="tech ith" id="itHelp"></dl>
-  <h2>드래프트</h2><p class="note" style="margin:0 0 8px">앞 카트 바로 뒤에 1초쯤 붙어 달리면 바람줄기가 노랗게 바뀌고, 다 차면 저절로 튀어 나가요. 그때 옆으로 빠져 추월하세요. 속도계 밑 얇은 막대가 차는 정도예요.</p>
+  <h2>드래프트</h2><p class="note" style="margin:0 0 8px">앞 카트 바로 뒤에 1초쯤 붙어 달리면 바람줄기가 노랗게 바뀌고, 다 차면 저절로 튀어 나가요. 그때 옆으로 빠져 추월하세요. 게이지 위 얇은 막대가 차는 정도예요.</p>
   <h2>드리프트 기술</h2><p class="note" style="margin:0 0 8px">오른쪽 코너 기준이고, 왼쪽은 화살표를 반대로 하면 돼요. 달리는 동안 ↑는 계속 누르고 있어요.</p><dl class="tech"><dt>톡톡이</dt><dd><b>→ + Shift</b> 0.2초 → 둘 다 떼기 → <b>→</b> 톡 · 톡 · 톡. 0.1초씩 가볍게 치면 빨리 빨라지지만 잘 끊기고, 0.2~0.3초씩 꾹꾹 누르면 오래 버텨요. 사이는 0.5초까지 쉬어도 이어져요</dd><dt>반대키 가속</dt><dd>미끄러지는 중에 <b>←</b>를 짧게 → 다시 <b>→</b> 꾹꾹. 순간적으로 속도가 붙어요</dd><dt>연타</dt><dd><b>→ + Shift</b>를 누르면서 <b>↑</b>를 뗐다 다시 누르기 → Shift 떼기 → <b>←</b>로 펴기 → 처음부터 반복. 순간부스터가 드리프트마다 나와요</dd><dt>커팅</dt><dd><b>→ + Shift</b> → 떼기 → <b>←</b> 누르기 → 그대로 <b>Shift</b> 톡(0.2초 안). 감속 없이 끊기고 순부 2번</dd><dt>뉴커팅</dt><dd><b>→ + Shift</b>를 누른 채로 <b>←</b>를 더 누르기 → 다 떼기</dd><dt>더블 드리프트</dt><dd>드리프트 중 <b>Shift</b>를 한 번 더. 유턴에서 깊게 꺾고 순부 2번</dd><dt>숏풀</dt><dd>같은 방향으로 짧게 한 번, 곧바로 길게 한 번. 게이지가 더 차요</dd><dt>역방향 게이지</dt><dd>부스터를 쓰는 중에 드리프트를 반대쪽으로 이어 넣기. 게이지가 크게 차요</dd></dl>
   <div class="keys kkeys">
    <span><b>↑</b><b>↓</b></span><span>가속 · 브레이크/후진</span>
@@ -106,9 +106,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
   <div class="keys tkeys">
    <span><b>◀ ▶</b></span><span>왼쪽 패드를 누른 채 좌우로 밀어 방향 전환</span>
    <span><b>드리프트</b></span><span>방향과 함께 톡 → 미끄러짐. 안쪽을 톡톡 치면 이어지고 반대쪽이면 끊겨요</span>
-   <span><b>▲ 순부</b></span><span>드리프트 버튼에서 엄지를 왼쪽 순부로 쓱 밀거나, 떼고 바로 탭 → 순간부스터 (가속은 자동)</span>
-   <span><b>부스터</b></span><span>모아 둔 부스터 사용 · 아이템전에서는 아이템 버튼</span>
-   <span><b>브레이크</b></span><span>감속 · 후진</span>
+   <span><b>파란 화살표</b></span><span>드리프트 버튼에서 엄지를 왼쪽 파란 버튼으로 쓱 밀거나, 떼고 바로 탭 → 순간부스터 (가속은 자동)</span>
+   <span><b>불꽃</b></span><span>모아 둔 부스터 사용(점이 남은 개수) · 아이템전에서는 아이템 버튼</span>
+   <span><b>아래 화살표</b></span><span>브레이크 · 후진</span>
   </div>
   <label class="tog"><input type="checkbox" id="hqTog"> 고화질 (빛 번짐·광원 효과)</label>
   <label class="tog"><input type="checkbox" id="touchTog"> 터치 조작 버튼 보이기</label>
@@ -198,24 +198,30 @@ body.touch #tr{right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-
 <canvas id="gl"></canvas>
 <div id="hud" class="hide">
  <canvas id="lines" width="640" height="360"></canvas><div id="fog"></div><div id="gfl" style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle,rgba(180,255,220,.05) 20%,rgba(60,140,110,.95))"></div><div id="edgeG"></div><div id="flashG"></div>
- <div id="tl" class="pan"><div id="lapT" class="num">LAP 1/3</div><div id="timeT" class="num">00:00.00</div><div id="bestT"></div></div>
- <div id="team"></div><div id="topBtns"><button id="fsBtn" aria-label="전체화면">전체</button><button id="pauseBtn" aria-label="일시정지">II</button><button id="muteBtn" aria-label="소리 켜기/끄기">소리</button></div>
- <div id="tr"><div id="posT" class="num">1<small>/5</small></div><div id="rank" class="pan"></div><canvas id="mini" class="pan" width="300" height="300"></canvas></div>
+ <div id="team"></div><div id="topBtns"><button id="fsBtn" aria-label="전체화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="pauseBtn" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg></button><button id="muteBtn" aria-label="소리 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+ <div id="lp"><div id="posT" class="num">1<small>/5</small></div><div id="rank"></div></div>
+ <div id="tr"><div id="lapT" class="num">1<small>/3 바퀴</small></div><div id="tms" class="num"><span>TIME</span><b id="timeT">00:00.00</b><span>BEST</span><b id="bestT">—</b></div><canvas id="mini" width="300" height="300"></canvas></div>
  <div id="bl">
-  <div id="slots"><div class="slot"><svg viewBox="0 0 24 24"><path d="M3 5h7l6 7-6 7H3l6-7zM11 5h4l6 7-6 7h-4l6-7z" fill="#fff"/></svg></div><div class="slot"><svg viewBox="0 0 24 24"><path d="M3 5h7l6 7-6 7H3l6-7zM11 5h4l6 7-6 7h-4l6-7z" fill="#fff"/></svg></div></div>
-  <div id="gauge"><div id="gfill"></div></div>
+  <div id="slots"><div class="slot"><svg viewBox="0 0 24 24" style="color:#e2340e"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-7C10 8 11 9 11 11c1-2 2-5 1-9z" fill="currentColor"/><path d="M12 13c1 2 2.600 2.500 2.600 4.700a2.600 2.600 0 0 1-5.200 0C9.400 16 11 15 12 13z" fill="#fff" fill-opacity=".85"/></svg></div><div class="slot"><svg viewBox="0 0 24 24" style="color:#e2340e"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-7C10 8 11 9 11 11c1-2 2-5 1-9z" fill="currentColor"/><path d="M12 13c1 2 2.600 2.500 2.600 4.700a2.600 2.600 0 0 1-5.200 0C9.400 16 11 15 12 13z" fill="#fff" fill-opacity=".85"/></svg></div></div>
  </div>
+ <div id="dash"><svg viewBox="0 0 300 108" aria-hidden="true"><defs><linearGradient id="dA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dc1"/><stop offset=".45" class="dc2"/><stop offset="1" class="dc3"/></linearGradient><linearGradient id="dS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2748"/><stop offset="1" stop-color="#070b1a"/></linearGradient></defs>
+  <path d="M4 108L20 66 44 58 40 108z M296 108L280 66 256 58 260 108z" fill="url(#dA)" stroke="#0b1430" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 108L48 40Q52 26 68 24H232Q248 26 252 40L270 108z" fill="url(#dA)" stroke="#0b1430" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M64 33H236Q242 35 244 42" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M52 108Q58 52 150 50Q242 52 248 108z" fill="url(#dS)" stroke="#0b1430" stroke-width="3"/>
+  <path d="M66 106Q74 62 150 60Q226 62 234 106" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="9" stroke-dasharray="4 3.2" pathLength="180"/>
+  <path id="spA" d="M66 106Q74 62 150 60Q226 62 234 106" fill="none" stroke-width="9" stroke-dasharray="0 180" pathLength="180"/></svg>
+  <div id="gauge"><div id="gfill"></div></div><div id="spdT" class="num">0<small> km/h</small></div><div id="bbar"><i></i></div><div id="drb"><i></i></div></div>
  <div id="combo"><b class="num"></b><span></span></div>
  <div id="instHint">↑</div><div id="warn"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l21 37H3z" fill="#ff3b4e" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"/><path d="M24 18v12M24 35v1" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div><div id="mash"><i>◀</i><i>▶</i></div>
- <div id="br" class="pan"><div id="spdT" class="num">0<small> km/h</small></div><div id="bbar"><i></i></div><div id="drb"><i></i></div></div>
  <svg id="msg" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid meet"><g transform="skewX(-12) translate(52 0)" font-size="210" text-anchor="middle" stroke-linejoin="round" font-family="Saira" font-style="italic" font-weight="900"><text x="600" y="215" fill="#0b1020" stroke="#0b1020" stroke-width="32" opacity=".5"></text><text x="600" y="205" fill="#0b1020" stroke="#0b1020" stroke-width="22"></text><text x="600" y="205" fill="url(#gY)"></text></g></svg><svg id="sub" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMid meet"><g transform="skewX(-12) translate(22 0)" font-size="86" text-anchor="middle" stroke-linejoin="round" font-family="Saira" font-style="italic" font-weight="900"><text x="600" y="94" fill="#0b1020" stroke="#0b1020" stroke-width="24" opacity=".5"></text><text x="600" y="84" fill="#0b1020" stroke="#0b1020" stroke-width="14"></text><text x="600" y="84" fill="url(#gB)"></text></g></svg>
 </div>
 <div id="touch">
- <div id="steer"><div data-s="-1">◀</div><div data-s="1">▶</div></div>
- <div class="tb" id="tBrake" data-k="down">브레이크</div>
- <div class="tb" id="tBoost" data-k="boost">부스터</div>
- <div class="tb" id="tUp" data-k="up">▲<br>순부</div>
- <div class="tb" id="tDrift" data-k="drift">드리프트</div>
+ <div id="steer"><div data-s="-1" aria-label="왼쪽"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M4 50Q6 42 16 36L74 5Q92 0 95 16Q84 50 95 84Q92 100 74 95L16 64Q6 58 4 50z"/></svg><i></i></div><div data-s="1" aria-label="오른쪽"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M96 50Q94 42 84 36L26 5Q8 0 5 16Q16 50 5 84Q8 100 26 95L84 64Q94 58 96 50z"/></svg><i></i></div></div>
+ <div class="tb" id="tBrake" data-k="down" aria-label="브레이크"><svg viewBox="0 0 24 24"><path d="M5 5l7 6 7-6M5 12l7 6 7-6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div class="tb" id="tBoost" data-k="boost" aria-label="부스터"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-7C10 8 11 9 11 11c1-2 2-5 1-9z" fill="currentColor"/><path d="M12 13c1 2 2.600 2.500 2.600 4.700a2.600 2.600 0 0 1-5.200 0C9.400 16 11 15 12 13z" fill="#fff" fill-opacity=".85"/></svg><s></s><s></s></div>
+ <div class="tb" id="tUp" data-k="up" aria-label="순간부스터"><svg viewBox="0 0 24 24"><path d="M12 2.500l8 8h-4.600V14H8.600v-3.500H4z" fill="currentColor"/><path d="M8.600 16.500h6.800M9.600 20h4.800" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></div>
+ <div class="tb" id="tDrift" data-k="drift" aria-label="드리프트"><svg viewBox="0 0 64 64"><path d="M14 54C14 34 24 24 42 20" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="6 3"/><path d="M29 56C29 44 34 37 45 34" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="6 3"/><path d="M40 10l17 14-15 15z" fill="currentColor"/></svg><b>DRIFT</b></div>
 </div>
 
 <style>
@@ -241,6 +247,97 @@ body.touch #tr{right:max(14px,env(safe-area-inset-right));top:max(10px,env(safe-
 #pod{position:fixed;inset:0;z-index:12;pointer-events:none;color:#fff}#podName{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;white-space:nowrap;font:900 40px var(--kr);text-shadow:0 3px 0 #0b1020,0 0 14px rgba(11,16,32,.8)}#podName:empty{display:none}#podName i{font-style:normal;font-size:24px;color:#0b1020;text-shadow:none;padding:5px 14px;border-radius:10px;border:3px solid #0b1020}#podName span{font:italic 800 24px var(--en)}#podName.pop{animation:podpop .4s cubic-bezier(.2,1.6,.4,1)}@keyframes podpop{from{transform:translateX(-50%) scale(.4);opacity:0}}#podHint{position:absolute;left:0;right:0;bottom:5%;margin:0;text-align:center;font:700 15px var(--kr);text-shadow:0 1px 4px #000;opacity:0;transition:opacity .4s}@media(max-width:700px){#podName{font-size:30px;gap:10px;bottom:17%}#podName i{font-size:19px}#podName span{font-size:19px}}@media(max-height:460px){#podName{font-size:28px;bottom:14%}#podName i{font-size:18px;padding:3px 11px}#podName span{font-size:18px}}@media(prefers-reduced-motion:reduce){#podName.pop{animation:none}}
 .btns{display:flex;gap:10px}.btns .go b{font-size:22px}.btns .go.alt{background:linear-gradient(110deg,#1f6bff,#3fd8ff);box-shadow:0 10px 26px rgba(40,120,255,.35)}
 .disp{font:italic 900 44px var(--en);margin:0 0 12px}
+</style>
+<style>
+/* ===== race HUD ===== */
+#hud{--e:max(14px,env(safe-area-inset-left));--er:max(14px,env(safe-area-inset-right));--t:max(10px,env(safe-area-inset-top))}
+#bl{left:var(--e);top:var(--t);bottom:auto}
+#slots{gap:7px;align-items:flex-start}
+.slot,body.item .slot{width:66px;height:66px;clip-path:none;border-radius:6px;border:2px solid rgba(255,255,255,.85);background:linear-gradient(160deg,rgba(30,62,132,.72),rgba(10,22,58,.8));box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 0 0 2px rgba(11,20,48,.6)}
+.slot+.slot,body.item .slot+.slot{width:50px;height:50px;align-self:flex-start}
+.slot.on,body.item .slot.on{background:linear-gradient(160deg,#ffe98a,#ffb31f 55%,#ff7a12);border-color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 0 0 2px rgba(150,60,0,.35)}
+.slot svg{width:42px;height:42px}.slot+.slot svg{width:30px;height:30px}
+#lp{position:absolute;left:var(--e);top:calc(var(--t) + 80px)}
+#posT{font-size:66px;line-height:.86;background:linear-gradient(#fff 0 56%,#ffe9a0);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #16275c) drop-shadow(0 0 1px #16275c) drop-shadow(0 4px 8px rgba(0,0,0,.4));padding:0 10px 0 4px}
+#posT small{font-size:28px;margin-left:3px}
+#rank{display:block!important;position:relative;min-width:0;width:158px;height:calc(var(--n,5)*27px);margin-top:8px;font:700 14px var(--kr)}
+#rank div{position:absolute;left:0;top:0;width:100%;height:25px;padding:0;gap:7px;transform:translateY(calc(var(--i,0)*27px));transition:transform .28s cubic-bezier(.3,1.3,.5,1);background:linear-gradient(90deg,rgba(10,20,52,.62),rgba(10,20,52,0));border-radius:4px;text-shadow:0 1px 3px #000}
+#rank b{width:19px;text-align:right;font:italic 800 15px var(--en);color:#dfe9ff}
+#rank img{width:25px;height:25px;object-fit:cover;object-position:50% 30%;border-radius:4px;flex:none}
+#rank span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rank .me{background:linear-gradient(90deg,#1f7bff,rgba(31,123,255,.0));color:#fff;z-index:1}#rank .me b{color:#ffe14a}
+#tr{right:var(--er);top:var(--t);gap:0}
+#lapT{font-size:58px;line-height:.86;font-weight:900;color:#fff;text-shadow:0 2px 0 #16275c,0 0 2px #16275c,0 4px 10px rgba(0,0,0,.45);padding-right:4px}#lapT small{font-size:20px;margin-left:3px}
+#tms{display:grid;grid-template-columns:auto auto;gap:0 9px;margin-top:7px;padding-top:4px;border-top:2px solid rgba(255,255,255,.75);font-size:17px;line-height:1.2;text-align:right}
+#tms span{color:#cfe2ff;font-size:14px;align-self:center}#timeT,#bestT{font:inherit;font-weight:800;color:#fff;min-width:78px}#bestT{color:#ffe9a0}
+#mini{width:158px;height:158px;margin-top:10px;padding:4px;border:0;border-radius:4px;background:rgba(10,18,44,.34)}
+#dash{position:absolute;left:50%;bottom:0;width:288px;transform:translateX(-50%)}
+#dash>svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 -2px 8px rgba(0,0,0,.28))}
+.dc1{stop-color:#f4f8ff}.dc2{stop-color:#8fb0e6}.dc3{stop-color:#2b4f9c}#spA{stroke:#6fe6ff}
+#dash.bst .dc1{stop-color:#fff6c8}#dash.bst .dc2{stop-color:#ffb62a}#dash.bst .dc3{stop-color:#e0560c}#dash.bst #spA{stroke:#ffc83a}.dc1,.dc2,.dc3,#spA{transition:stop-color .16s,stroke .16s}
+#gauge,body.touch #gauge{position:absolute;left:19%;top:3%;width:62%;height:13.5%;min-height:10px;transform:none;border:2px solid #0b1430;border-radius:4px;background:rgba(8,14,34,.88)}
+#gfill{background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 45%),linear-gradient(90deg,#29b6ff,#5ff0d0)}
+#gauge.full #gfill{background:linear-gradient(180deg,rgba(255,255,255,.6),transparent 45%),linear-gradient(90deg,#ffd21f,#ff7a1a)}
+#spdT,body.touch #spdT{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:46px;line-height:1;transform-origin:50% 100%}
+#spdT small{font-size:13px;color:#a9c4f5;margin-left:1px}#spdT.bst{color:#ffe9a0;text-shadow:0 0 14px rgba(255,150,20,.9)}
+#bbar{position:absolute;left:27%;right:27%;bottom:2.5%;margin:0;height:4px}#bbar i{background:linear-gradient(90deg,#ffd21f,#fff)}
+#drb{position:absolute;left:19%;right:19%;top:-5px;margin:0;height:4px}
+#instHint{left:calc(50% + 158px);bottom:18px;clip-path:none;border-radius:8px;background:#fff;border:3px solid #1f7bff;box-shadow:0 4px 0 #1550b8;padding:0 14px;color:#1550b8}
+#combo,body.touch #combo{bottom:118px}#combo b{color:#fff;text-shadow:0 2px 0 #16275c,0 0 3px #16275c}
+#topBtns{gap:8px}#topBtns button{width:44px;min-width:44px;padding:0;display:grid;place-items:center;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(18,38,92,.55)}
+body:not(.touch) #fsBtn{display:none}
+#topBtns svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#muteBtn .off{display:none}#muteBtn.mut .off{display:block}#muteBtn.mut .on{display:none}
+/* touch pads */
+#steer div{position:relative;border:0;border-radius:0;background:none;padding:0}
+#steer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#steer path{fill:rgba(20,34,74,.42);stroke:rgba(255,255,255,.72);stroke-width:2.5;vector-effect:non-scaling-stroke;transition:fill .06s}
+#steer div.on{background:none}#steer div.on path{fill:rgba(120,205,255,.85);stroke:#fff}
+#steer i{position:relative;width:20px;height:20px;border:solid #fff;border-width:5px 0 0 5px;transform:translateX(5px) rotate(-45deg);border-radius:3px}#steer div+div i{transform:translateX(-5px) rotate(135deg)}
+.tb{border:0;font-size:0}.tb svg{display:block}
+#tDrift{background:radial-gradient(circle,#fff 0 58%,#cfe8ff 59% 63%,#3aa0ff 64%);color:#1a63d8;border:3px solid #fff;box-shadow:0 4px 14px rgba(10,40,110,.5)}#tDrift svg{width:54%;margin-top:2%}#tDrift b{position:absolute;left:0;right:0;bottom:15%;text-align:center;font:italic 900 13px var(--en);letter-spacing:.02em}
+#tUp{background:radial-gradient(circle at 50% 34%,rgba(120,214,255,.95),rgba(24,104,226,.92));color:#fff;border:3px solid rgba(255,255,255,.92)}#tUp svg{width:56%}
+#tBoost{background:rgba(20,34,74,.55);color:#9fb6e6;border:3px solid rgba(255,255,255,.7);overflow:visible}#tBoost svg{width:58%;margin-top:-4%}
+#tBoost[data-n]:not([data-n="0"]){background:radial-gradient(circle at 50% 34%,#ffe98a,#ff9a1a 60%,#f0560c);color:#d42a10;border-color:#fff}
+#tBoost s{position:absolute;bottom:9%;left:calc(50% - 13px);width:10px;height:6px;border-radius:3px;background:rgba(0,0,0,.4)}#tBoost s+s{left:calc(50% + 3px)}#tBoost[data-n="1"] svg+s,#tBoost[data-n="2"] s{background:#fff}
+body.item #tBoost,body.item #tBoost[data-n="1"]{background:rgba(20,34,74,.6);border-color:#fff}
+#tBrake{background:rgba(20,34,74,.55);color:#fff;border:2px solid rgba(255,255,255,.7)}#tBrake svg{width:56%}
+body.touch #bl{display:none}
+body.touch #lp{top:var(--t);left:var(--e)}body.touch #posT{font-size:46px}body.touch #posT small{font-size:20px}
+body.touch #rank{width:122px;height:calc(var(--n,5)*20px);margin-top:4px;font-size:12px}body.touch #rank div{height:19px;gap:5px;transform:translateY(calc(var(--i,0)*20px))}body.touch #rank img{width:19px;height:19px}body.touch #rank b{width:14px;font-size:12px}
+body.touch #tr{right:var(--er);top:var(--t)}body.touch #lapT{font-size:38px}body.touch #lapT small{font-size:14px}body.touch #tms{font-size:13px;margin-top:4px;padding-top:2px}body.touch #tms span{font-size:11px}body.touch #timeT,body.touch #bestT{min-width:58px}
+body.touch #mini{width:92px;height:92px;margin-top:5px}
+body.touch #dash{width:min(230px,24vw);left:calc(50% + 5.3vw)}body.touch #spdT{font-size:clamp(26px,4.1vw,36px)}body.touch #spdT small{font-size:10px}
+body.touch #combo{left:calc(50% + 5.3vw);bottom:calc(min(230px,24vw)*.36 + 10px)}
+@media(max-aspect-ratio:1/1){body.touch #dash,body.touch #combo{left:calc(14px + 78px);width:156px}body.touch #dash{bottom:calc(max(14px,env(safe-area-inset-bottom)) + min(118px,28vh) + 12px)}body.touch #combo{bottom:calc(max(14px,env(safe-area-inset-bottom)) + min(118px,28vh) + 74px)}body.touch #spdT{font-size:26px}body.touch #topBtns{top:var(--t);gap:4px}}
+@media(max-width:700px){#mini{width:104px;height:104px}#posT{font-size:48px}}
+/* ===== menus: bright casual panels ===== */
+#menu{background:linear-gradient(180deg,rgba(60,150,255,.34),rgba(60,150,255,0) 34%,rgba(20,70,180,.2))}
+#pause,#result,#net{background:rgba(14,60,150,.5)}
+.card{background:linear-gradient(180deg,#f7fbff,#dcebff);color:#17305f;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 3px #2a6fe0,0 16px 34px rgba(8,30,90,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+.tabs{margin:-16px -18px 12px;padding:9px 10px 0;gap:5px;background:linear-gradient(180deg,#5cb8ff,#2a7df0 55%,#1c62d6);border-radius:14px 14px 0 0;border-bottom:3px solid #1450b4}
+.tabs button{border-radius:10px 10px 0 0;background:rgba(9,48,130,.42);color:#e4f1ff;min-height:46px;text-shadow:0 1px 2px rgba(8,40,110,.6)}.tabs button[aria-selected=true]{background:linear-gradient(180deg,#fff,#eaf4ff);color:#1450b4;text-shadow:none;box-shadow:0 3px 0 #eaf4ff}
+.card h2{color:#1c62d6}.card h2.disp{color:#1450b4}.note,.keys,.tech,.nor{color:#46608f}.keys b{background:#fff;color:#1450b4;border-color:#9cc2f5;box-shadow:0 2px 0 #9cc2f5}.tech dt{color:#d25a00}.ith dd b{color:#17305f}
+.pk,.opt,.modes button{background:#fff;color:#17305f;border:2px solid #b4d1f7;box-shadow:0 2px 0 #a3c4f0}.pk span,.opt span,.modes span,.bars{color:#5872a3}.opt{transform:none}.bars i{background:linear-gradient(90deg,#39c2ff,#1f7bff)}
+.kopt .abt{color:#c24e00}.lapb{color:#1c62d6}.pk .bxl{color:#17305f}
+.pk[aria-pressed=true],.opt[aria-pressed=true]{background:linear-gradient(180deg,#fffbe0,#ffe58a);color:#17305f;border-color:#ff9a1a;box-shadow:0 0 0 2px #ff9a1a,0 3px 0 2px #d66f00}.pk[aria-pressed=true] span,.opt[aria-pressed=true] span,.opt[aria-pressed=true] .bars{color:#6b4a12}.kopt[aria-pressed=true] .abt,.pk[aria-pressed=true] .lapb{color:#a83c00}
+.modes [aria-pressed=true]{background:linear-gradient(180deg,#58b6ff,#1f74ec);color:#fff;border-color:#1450b4;box-shadow:0 3px 0 #1450b4,inset 0 2px 0 rgba(255,255,255,.45)}.modes [aria-pressed=true] span{color:#eaf4ff}
+.modes.tm button[data-g='1'][aria-pressed=true]{background:linear-gradient(100deg,#f0384c 0 50%,#1f74ec 50%)}
+.sw{border-color:#fff;box-shadow:0 0 0 2px #9cc2f5}.sw[aria-pressed=true]{box-shadow:0 0 0 4px #ff9a1a}
+.go,.go.alt,.gow .go.alt,.btns .go.alt,#net .go.alt{transform:none;border-radius:16px;border:3px solid #fff;align-items:center}
+.go{background:linear-gradient(180deg,#ffe777,#ffbf1f 48%,#ff9a0d 52%,#ff7a00);box-shadow:0 0 0 3px #c85a00,0 7px 0 1px #a84700}
+.go.alt,.gow .go.alt,.btns .go.alt,#net .go.alt{background:linear-gradient(180deg,#8fd6ff,#3f9dff 48%,#1f7bf0 52%,#1560d8);box-shadow:0 0 0 3px #0f479f,0 7px 0 1px #0c3a85}
+.go b,.go i{color:#fff;-webkit-text-stroke:5px #a84700;paint-order:stroke fill}.go.alt b{-webkit-text-stroke-color:#0f479f}
+.go:active{transform:translateY(4px)}.gow{padding-bottom:9px;gap:16px;padding-left:4px;padding-right:4px}.btns{gap:16px;padding:0 4px 9px}#net .go{margin-bottom:9px}#net .go:disabled{filter:grayscale(.8) brightness(.9)}
+.tag{text-shadow:0 2px 0 #16407f,0 0 6px rgba(10,40,110,.8)}
+.res th{color:#46608f}.res td,.res th{border-color:#b4d1f7}.res tr.me td{background:#ffe99a;color:#a83c00}#resTeam b{color:#fff}#resTeam span{color:#a83c00}
+.nf{color:#46608f}.nf input,.nf select,.nrow input{background:#fff;color:#17305f;border-color:#8fb8f0}.nf select:disabled{color:#17305f;background:#e4effd}.nrow input::placeholder{color:#7a90ba}
+.ncode{background:#17408f}.ncode span{color:#cfe2ff}#netList li{background:#fff;box-shadow:0 0 0 1px #b4d1f7}#netList li.me{background:#fff0b0}#netList span{color:#5872a3}#netList em{color:#0a8a4a}.nsw{border-color:#1f74ec;color:#1450b4;background:#fff}.nq{color:#1c62d6}#netMsg{color:#b03a00}.nlink{color:#1450b4}
+@media(max-height:460px){.tabs{margin:-10px -12px 8px}.tabs button{min-height:40px}.go,.go.alt,.gow .go.alt{box-shadow:0 0 0 2px #a84700,0 4px 0 1px #a84700}.go.alt,.gow .go.alt{box-shadow:0 0 0 2px #0f479f,0 4px 0 1px #0c3a85}.gow{padding-bottom:6px}}
+#posT{text-shadow:none!important;background:none;color:#fff;filter:drop-shadow(0 2px 0 #16275c) drop-shadow(0 0 1.5px #16275c) drop-shadow(0 3px 5px rgba(0,0,0,.4))}#posT small{color:#ffe9a0}
+#tms{text-shadow:0 0 2px #16275c,0 1px 2px #16275c,0 2px 6px rgba(0,0,0,.5)}#tms span{text-shadow:inherit}
+#tDrift svg{width:50%;margin:0 0 12%}#tDrift b{bottom:12%}
+.slot svg{opacity:.3}.slot:not(.on) svg{filter:grayscale(1) brightness(2)}@keyframes slotp{0%{transform:scale(1.18);filter:brightness(1.6)}100%{transform:none}}
+.card h2.disp{font:900 30px var(--kr)}.opt[aria-pressed=true] .bars i{background:linear-gradient(90deg,#ff9a1a,#e2560c)}
+@media(max-height:460px){#net .go{margin-bottom:5px;padding:4px 12px}#net .go b{font-size:19px;-webkit-text-stroke-width:4px}#net .nq{padding:4px 12px;margin-top:2px}#net .ncode{padding:4px 12px}#net .ncode button{padding:8px 12px}}
 </style>
 <div id="net" class="ov hide"><div class="card" role="dialog" aria-label="친구와 하기"><h2 class="disp">친구와 하기</h2>
  <div id="netNo" class="hide"><p>온라인 대전은 게임 사이트에서 할 수 있어요.</p><a class="nlink" href="https://kuh01041461581-ux.github.io/drift-kart-gp/" target="_blank" rel="noopener">게임 사이트 열기</a></div>
@@ -2595,7 +2692,7 @@ function makeKart(color,label,look,kt){let faceMat=null,faceTx=null;look=look||R
 function newKart(name,color,pw,isPlayer,idx,lane,look,kt){
  const m=makeKart(color,isPlayer?null:name,look,kt);scene.add(m.g);
  const p=P[idx],n=NR[idx];
- return {name,color,pw,isPlayer,m,x:p.x+n.x*lane,z:p.z+n.z*lane,y:p.y,pitch:0,h:TA[idx],vx:0,vz:0,fwd:0,lat:0,steer:0,
+ return {look,name,color,pw,isPlayer,m,x:p.x+n.x*lane,z:p.z+n.z*lane,y:p.y,pitch:0,h:TA[idx],vx:0,vz:0,fwd:0,lat:0,steer:0,
   drift:false,dDir:0,dT:0,grip:12,kg:20,vAng:0,slip:0,vy:0,air:false,falling:false,fallT:0,ghost:0,safeIdx:idx,surfMul:1,scs:null,scj:0,sEdgeT:-9,offS:0,peak:0,loadT:0,v0:0,surge:0,tapT:0,vRate:0,prevDir:0,combo:0,chainT:0,cutT:0,draft:0,scDec:{},kt:KTYPES[0],rel:9,om:0,clock:0,upEdgeT:-9,prevDrift:false,instOpen:false,upOff:false,flash:0,lastD:0,instUsed:true,gauge:0,boosters:0,boostT:0,bKind:'',
   idx,off:lane,lap:0,half:true,prog:idx,finished:false,ft:null,lapStart:0,laps:[],wallCd:0,skT:0,
   lane:(Math.random()-.5)*9,laneT:0,rb:0,aiSkill:false};
@@ -2654,7 +2751,7 @@ function boostSnd(pw){if(!AC||muted)return;boostAudio();const o=AC,T=o.currentTi
 function boostRoar(bp,sp){if(!BS){if(bp>0)boostAudio();return}const T=AC.currentTime,on=!muted&&bp>0,S=(p,v,k)=>p.setTargetAtTime(v,T,k);
  S(BS.rg.gain,on?.12+.42*bp:0,on?.05:.16);S(BS.lg.gain,on?.07*bp:0,.05);S(BS.hg.gain,on?.10*bp:0,on?.08:.2);S(BS.wg.gain,on?.085*bp:0,on?.12:.1);S(BS.lp.frequency,380+1300*bp+sp*4,.09);const f=250+sp*3.6+bp*160;S(BS.w1.frequency,f,.12);S(BS.w2.frequency,f*1.5,.12);S(BS.wf.frequency,900+1500*bp,.1);
  if(BS.on&&!on&&!muted){const s=AC.createBufferSource(),h=AC.createBiquadFilter(),a=AC.createGain();s.buffer=BS.bf;h.type='highpass';h.frequency.value=2400;a.gain.setValueAtTime(.16,T);a.gain.exponentialRampToValueAtTime(.0001,T+.3);s.connect(h);h.connect(a);a.connect(BS.cmp);s.start(T);s.stop(T+.32)}BS.on=on}
-function toggleMute(){muted=!muted;$('#muteBtn').textContent=muted?'음소거':'소리';if(engG)engG.gain.value=0;if(sqG)sqG.gain.value=0;if(wdG)wdG.gain.value=0}
+function toggleMute(){muted=!muted;$('#muteBtn').classList.toggle('mut',muted);if(engG)engG.gain.value=0;if(sqG)sqG.gain.value=0;if(wdG)wdG.gain.value=0}
 $('#muteBtn').onclick=toggleMute;
 
 let msgT=0,subT=0;
@@ -2737,8 +2834,12 @@ function itemKart(k,inp,dt){ // out of control: spun round or floating in jelly
  else{if(k.isPlayer){const s=Math.sign(inp.steer);if(s&&s!==k.trapS){k.trapS=s;k.trapT-=.13*(k.kt.ab.esc||1);if(k.m.gel)k.m.gel.rotation.z=s*.12}}k.trapT-=dt*(k.kt.ab.esc||1);const q=Math.exp(-3.6*dt);k.vx*=q;k.vz*=q;if(k.trapT<=0){k.trapT=0;k.inv=1.6;pop3(k.x,k.y+1.6,k.z,20,[.5,1,.5])}}
  return {steer:0,up:false,down:false,drift:false,upEdge:false,boostEdge:false,human:inp.human,auto:inp.auto}}
 let hudIt='';
+const BOI=$('#tBoost').innerHTML,FACES={};let rkKey='';
+function faceOf(k){const i=RIDERS.findIndex(r=>r.look===k.look),im=document.querySelector(`#riderSel [data-r="${i}"] img`);return im&&im.src||''}
+function rankHud(st){const el=$('#rank'),key=karts.map(k=>k.name+k.pw).join('|')+karts.length;if(key!==rkKey||(karts[0]&&(!karts[0].rkE||karts[0].rkE.parentNode!==el))){rkKey=key;el.textContent='';karts.forEach(k=>{const d=document.createElement('div'),b=document.createElement('b'),im=document.createElement('img'),s=document.createElement('span');im.alt='';const f=faceOf(k);if(f)im.src=f;im.style.background=TEAM?TC[k.tm]:k.color;s.textContent=k.name;if(TEAM)s.style.color=k.tm?'#a9ccff':'#ffb3ba';if(k===player)d.className='me';d.append(b,im,s);el.append(d);k.rkE=d;k.rkI=-1})}
+ st.forEach((k,i)=>{if(k.rkI!==i&&k.rkE){k.rkI=i;k.rkE.style.setProperty('--i',i);k.rkE.firstChild.textContent=i+1}});el.style.setProperty('--n',st.length)}
 function itemHud(force){const on=MODE==='item'&&IT&&player&&player.items,els=document.querySelectorAll('.slot'),tb=$('#tBoost');
- if(!on){if(hudIt!=='-'||force){hudIt='-';els.forEach((e,i)=>e.innerHTML=slot0[i]);tb.innerHTML='부스터';$('#warn').style.opacity=0;$('#fog').style.opacity=0}return}
+ if(!on){if(hudIt!=='-'||force){hudIt='-';els.forEach((e,i)=>e.innerHTML=slot0[i]);tb.innerHTML=BOI;$('#warn').style.opacity=0;$('#fog').style.opacity=0}return}
  const ks=Object.keys(ITEMS),a=player.itT>0?ks[Math.floor(raceT*16)%ks.length]:player.items[0],b=player.items[1],key=(a||'')+'|'+(b||'');
  if(key!==hudIt||force){hudIt=key;els[0].innerHTML=a?ITEMS[a].i:'';els[1].innerHTML=b?ITEMS[b].i:'';tb.innerHTML=(a?ITEMS[a].i:'<i class="emp"></i>')+(b?`<em>${ITEMS[b].i}</em>`:'')}
  const w=IT.shots.some(s=>s.tg===player);$('#warn').style.opacity=w&&Math.floor(raceT*9)%2?1:0;if(w&&(IT.wT=(IT.wT||0)-.016)<0){IT.wT=.22;beep(1500,.06,.05,'square')}
@@ -2766,7 +2867,7 @@ function startRace(){
  camera.clearViewOffset();state='count';countT=0;raceT=0;resultShown=false;tFirst=false;edges={};upPressAt=-9;
  $('#menu').classList.add('hide');$('#pod').classList.add('hide');POD=null;$('#result').classList.add('hide');$('#pause').classList.add('hide');$('#hud').classList.remove('hide');
  $('#touch').classList.toggle('on',touchMode);
- $('#bestT').textContent=best?'최고 랩 '+fmt(best):'';
+ $('#bestT').textContent=best?fmt(best):'—';
  camH=camG=player.h;camV=camF=camRoll=camRV=camLow=0;camSide=camPull=0;camY=player.y;camPos.set(player.x-Math.sin(player.h)*12,6,player.z-Math.cos(player.h)*12);lastCount=-1;
 }
 $('#startBtn').onclick=()=>NET.on?nOpen():startRace();$('#againBtn').onclick=()=>NET.on?nBack():startRace();
@@ -2904,7 +3005,7 @@ function trackPos(k){let bd=1e9,bi=k.idx;for(let d=-40;d<=40;d++){const j=(k.idx
 }
 function onLap(k){
  if(k.finished)return;
- if(k.lap>=2){const lt=raceT-k.lapStart;k.laps.push(lt);if(k.isPlayer&&(best==null||lt<best)){best=lt;saveBest();$('#bestT').textContent='최고 랩 '+fmt(best);if(k.lap<=LAPS)sub('최고 랩 갱신! '+fmt(lt),1.6)}}
+ if(k.lap>=2){const lt=raceT-k.lapStart;k.laps.push(lt);if(k.isPlayer&&(best==null||lt<best)){best=lt;saveBest();$('#bestT').textContent=fmt(best);if(k.lap<=LAPS)sub('최고 랩 갱신! '+fmt(lt),1.6)}}
  k.lapStart=raceT;
  if(k.lap>LAPS){k.finished=true;k.ft=raceT;if(k.isPlayer){state='finish';finishT=0;msg('FINISH!',3);beep(660,.2);setTimeout(()=>beep(990,.4),180)}return}
  if(k.isPlayer&&k.lap>=2&&LAPS>1){msg(k.lap===LAPS?'마지막 바퀴!':'LAP '+k.lap,1.4);beep(780,.15,.08)}
@@ -2947,8 +3048,9 @@ function aiInput(k,dt){
 
 let TUN=null,camW=10,camPV=0,camA=0,camS=1,camMx=.46,camG=0,camF=0,camRV=0,camLow=0,camHit=0,camHitV=0,camH=0,camV=0,camRoll=0,camSide=0,camPull=0,shake=0,lastCount=-1;let camY=0;const camPos=new THREE.Vector3(),look=new THREE.Vector3();
 const mini=$('#mini').getContext('2d');
-let mnT=0,mnC=null,mnK=null;function drawMini(){const g=mini;if(mnK!==miniPath){mnK=miniPath;mnC=document.createElement('canvas');mnC.width=mnC.height=300;miniBase(mnC.getContext('2d'))}g.clearRect(0,0,300,300);g.drawImage(mnC,0,0);miniKarts(g)}
-function miniBase(g){const {sc,ox,oz}=miniPath,sc_=sc;g.clearRect(0,0,300,300);g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#fff';g.beginPath();{let pen=false;for(let q=0;q<=N;q++){const i=q%N,p=P[i],x=ox+p.x*sc,y=oz+p.z*sc;if(HID[i]){pen=false;continue}pen?g.lineTo(x,y):g.moveTo(x,y);pen=true}}g.stroke();g.lineWidth=6;g.strokeStyle='#4a5468';g.stroke();
+let mnT=0,mnC=null,mnK=null;function spDash(v){let s='',x=0;while(x<v){const a=Math.min(4,v-x);s+=a.toFixed(1)+' 3.2 ';x+=7.2}return s?s+'0 400':'0 400'}
+function drawMini(){const g=mini;if(mnK!==miniPath){mnK=miniPath;mnC=document.createElement('canvas');mnC.width=mnC.height=300;miniBase(mnC.getContext('2d'))}g.clearRect(0,0,300,300);g.drawImage(mnC,0,0);miniKarts(g)}
+function miniBase(g){const {sc,ox,oz}=miniPath,sc_=sc;g.clearRect(0,0,300,300);g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#fff';g.beginPath();{let pen=false;for(let q=0;q<=N;q++){const i=q%N,p=P[i],x=ox+p.x*sc,y=oz+p.z*sc;if(HID[i]){pen=false;continue}pen?g.lineTo(x,y):g.moveTo(x,y);pen=true}}g.stroke();
  g.setLineDash([10,8]);g.lineWidth=6;g.strokeStyle='#ffd21f';SCS.forEach(sc=>{g.beginPath();sc.P.forEach((p,i)=>{const x=ox+p.x*sc_,y=oz+p.z*sc_;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()});g.setLineDash([]);
  const s=P[0];g.fillStyle='#ffd400';g.fillRect(ox+s.x*sc-7,oz+s.z*sc-7,14,14);if(FIN){const f=P[FIN],x=ox+f.x*sc-9,y=oz+f.z*sc-9;for(let a=0;a<3;a++)for(let b=0;b<3;b++){g.fillStyle=(a+b)%2?'#111':'#fff';g.fillRect(x+a*6,y+b*6,6,6)}}}
 function miniKarts(g){const {sc,ox,oz}=miniPath;
@@ -3017,7 +3119,7 @@ function draftFX(dt){const s=SFX,k=player;if(!s||!s.dm.parent)return;const dr=k.
  const va=Math.hypot(k.vx,k.vz)>5?Math.atan2(k.vx,k.vz):k.h,fx=Math.sin(va),fz=Math.cos(va),w=.075+.075*c,sq=1-.22*c;_e.set(0,va,0,'YXZ');_q.setFromEuler(_e);
  s.ds.forEach((q,i)=>{q.z-=(26+34*c)*q.v*dt;if(q.z<-7){q.z+=20;q.a=rnd(-.35,Math.PI+.35);q.r=rnd(1.9,3)}const u=clamp((q.z+7)/20,0,1),r=q.r*(q.z>3?1-.35*(q.z-3)/10:1)*sq,o=Math.cos(q.a)*r,e=Math.sin(u*Math.PI);_m.compose(_v.set(k.x+fx*q.z-fz*o,k.y+1+Math.sin(q.a)*r*.85,k.z+fz*q.z+fx*o),_q,_s.set(w*e+.001,w*e+.001,q.l*(.6+c)));s.dm.setMatrixAt(i,_m)});s.dm.instanceMatrix.needsUpdate=true}
 let lineT=0,lineOn=false;const lc=$('#lines').getContext('2d');
-function speedHud(dt){const bp=boostPower(player),a=0;$('#edgeG').style.opacity=a;$('#spdT').classList.toggle('bst',bp>.3);
+function speedHud(dt){const bp=boostPower(player),a=0;$('#edgeG').style.opacity=a;$('#spdT').classList.toggle('bst',bp>.3);$('#dash').classList.toggle('bst',bp>.3);
  $('#bbar').style.opacity=player.boostT>0?1:0;if(player.boostT>0){player.bMax=Math.max(player.boostT,player.bMax||0);$('#bbar').firstChild.style.transform=`scaleX(${clamp(player.boostT/player.bMax,0,1)})`}else player.bMax=0;
  lineT-=dt;if(lineT>0)return;lineT=.042;if(a<.03){if(lineOn){lc.clearRect(0,0,640,360);lineOn=false}return}
  lineOn=true;lc.clearRect(0,0,640,360);const cx=320,cy=200,n=Math.round(16+44*a);
@@ -3239,11 +3341,11 @@ function frame(now){
  if(AC)boostRoar(racing?bpw:0,Math.abs(player.fwd));
  if(wdG){const a=muted||!racing?0:clamp(player.fwd/70,0,1.4)*.02+bpw*.16+(muted?0:player.draft*.07+(player.drB>0?.05:0));wdG.gain.value+=(a-wdG.gain.value)*Math.min(1,dt*8);wdF.frequency.value=420+player.fwd*7+bpw*700+player.draft*900}
  if(sqG){const a=(!muted&&racing&&!player.air&&(player.drift||Math.abs(player.lat)>6))?clamp(Math.abs(player.slip)/.7,0,1)*clamp(player.fwd/30,0,1)*.13:0;sqG.gain.value+=(a-sqG.gain.value)*Math.min(1,dt*18);if(player.scr>0&&player.fwd>9&&!muted)sqG.gain.value=Math.max(sqG.gain.value,.1);if(sqF)sqF.frequency.value=player.scr>0?2600:1150+Math.abs(player.slip)*900}
- HT('#lapT',`${LAPS>1?`LAP ${clamp(player.lap,1,LAPS)}/${LAPS}`:`${Math.round(clamp((player.prog-N)/(FIN||N),0,1)*100)}%`}`);
+ HT('#lapT',LAPS>1?`${clamp(player.lap,1,LAPS)}<small>/${LAPS} 바퀴</small>`:`${Math.round(clamp((player.prog-N)/(FIN||N),0,1)*100)}<small>%</small>`);
  HT('#timeT',fmt(player.finished?player.ft:raceT));
  const st=standings(),pos=st.indexOf(player)+1;teamTick(st);HT('#posT',`${pos}<small>/${karts.length}</small>`);
- if(!LOWQ)HT('#rank',st.map((k,i)=>`<div class="${k.isPlayer?'me':''}">${i+1} <i style="background:${k.color}"></i>${k.name}</div>`).join(''));
- HT('#spdT',`${Math.round(Math.hypot(player.vx,player.vz)*3.6)}<small> km/h</small>`);
+ rankHud(st);
+ HT('#spdT',`${Math.round(Math.hypot(player.vx,player.vz)*3.6)}<small> km/h</small>`);{const v=clamp(Math.hypot(player.vx,player.vz)*3.6/320,0,1)*180;$('#spA').setAttribute('stroke-dasharray',spDash(v));const n=IT?(player.items.length?1:0):player.boosters,tb=$('#tBoost');if(tb.dataset.n!==''+n)tb.dataset.n=n}
  $('#gfill').style.transform=`scaleX(${(player.gauge/100).toFixed(3)})`;$('#gauge').classList.toggle('full',player.gauge>=100);
  document.querySelectorAll('.slot').forEach((el,i)=>el.classList.toggle('on',i<(IT?player.items.length:player.boosters)));itemHud();
  speedHud(dt);
