@@ -7619,8 +7619,21 @@ body.touch #rt b {
 <div id="result" class="ov hide"><div class="card"><h2 class="disp" id="resTitle">결과</h2><div id="resTeam"></div><table class="res"><thead><tr><th>순위</th><th>라이더</th><th>기록</th><th id="resCol">최고 랩</th></tr></thead><tbody id="resBody"></tbody></table><p class="note" id="resStat" style="font-size:14px;margin:0 0 14px"></p><div class="btns"><button class="go" id="againBtn"><b>다시 하기</b></button><button class="go alt" id="menuBtn"><b>메뉴로</b></button></div></div></div>
 
 <script>(function(){var m=/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent),v=m?+m[1]:0;
-window.__fail=function(e){if(window.__ready)return;var p=document.getElementById('loadT');if(!p)return;p.style.cssText='white-space:normal;color:#b03a00;font-weight:700';p.textContent='게임을 불러오지 못했어요. '+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"을 업데이트한 뒤 다시 켜 주세요. ':'앱을 완전히 껐다가 다시 켜 주세요. ')+'(오류: '+String(e).slice(0,160)+' / 엔진 '+(v||'?')+')'};
-window.addEventListener('error',function(e){if(e.message)window.__fail(e.message)});
+var tries=0,first='',shown=false;try{tries=+sessionStorage.getItem('dkgp-try')||0}catch(e){}
+function lite(){try{localStorage.setItem('dkgp-lite','1')}catch(e){}}
+function again(){try{sessionStorage.setItem('dkgp-try',String(tries+1))}catch(e){return false}try{if(+sessionStorage.getItem('dkgp-try')!==tries+1)return false}catch(e){return false}lite();setTimeout(function(){location.reload()},500);return true}
+window.__retry=function(){try{sessionStorage.setItem('dkgp-try','0')}catch(e){}lite();location.reload()};
+// a failed start is tried again by itself, twice, with the light settings; only then does the player see a message
+window.__fail=function(e){if(window.__ready||shown)return;var p=document.getElementById('loadT');if(!p)return;e=String(e);shown=true;p.style.cssText='white-space:normal';
+ if(tries<2&&again()){p.textContent='가벼운 설정으로 다시 시도하는 중…';return}
+ p.style.cssText='white-space:normal;color:#b03a00;font-weight:700';var gl=/WebGL|context|precision/i.test(e);
+ p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,160)+' / 엔진 '+(v||'?')+')';
+ var b=document.createElement('button');b.textContent='다시 시도';b.style.cssText='display:block;margin:12px auto 0;padding:12px 26px;border:0;border-radius:12px;background:#ff8a1f;color:#fff;font-weight:800;font-size:17px';b.onclick=window.__retry;p.appendChild(b)};
+// errors of scripts that an in-app browser injects are not ours: wait and see whether the game starts anyway
+window.addEventListener('error',function(e){if(!e.message)return;var ours=e.message!=='Script error.'&&(!e.filename||e.filename.split('?')[0].split('#')[0]===location.href.split('?')[0].split('#')[0]);if(ours&&e.lineno)window.__fail(e.message);else{first=first||e.message;setTimeout(function(){window.__fail(first)},15000)}});
+setTimeout(function(){if(!window.__ready&&!shown){var p=document.getElementById('loadT');if(p)p.textContent='불러오는 데 시간이 걸리고 있어요. 조금만 기다려 주세요…'}},9000);
+setTimeout(function(){window.__fail(first||'시작 시간 초과')},60000);
+
 var A=Array.prototype;if(!A.flat)A.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,x){return a.concat(d>0&&Array.isArray(x)?x.flat(d-1):[x])},[])};if(!A.flatMap)A.flatMap=function(f,s){return this.map(f,s).flat()};
 if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(p){o[p[0]]=p[1]});return o}})()</script>
 <script>/**
@@ -14287,7 +14300,8 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
   }, loadAssets2 = function() {
     return new Promise((res, rej) => {
       try {
-        const b64 = document.getElementById("glb").textContent.replace(/\s+/g, "");
+        const gb = document.getElementById("glb"), b64 = gb.textContent.replace(/\s+/g, "");
+        gb.textContent = "";
         const s = atob(b64), u = new Uint8Array(s.length);
         for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
         const bin = pako.ungzip(u);
@@ -20481,7 +20495,13 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
     state = "menu";
     menuT = 0;
     $("#loadT").textContent = "";
-    window.__ready = 1;
+    if (!window.__ready) {
+      window.__ready = 1;
+      try {
+        sessionStorage.removeItem("dkgp-try");
+      } catch (e) {
+      }
+    }
   }, startRace2 = function() {
     if (!ASSET) return;
     initAudio2();
@@ -23757,7 +23777,12 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
       scene.add(player.m.g);
     }
   };
-  const canvas = $("#gl");
+  let canvas = $("#gl");
+  let LITE = false;
+  try {
+    LITE = localStorage.getItem("dkgp-lite") === "1";
+  } catch (e) {
+  }
   {
     const C = THREE.Color.prototype, sh = C.setHex, ss = C.setStyle, hs = C.setHSL;
     C.setHex = function(h) {
@@ -23773,21 +23798,47 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
       return this.convertSRGBToLinear();
     };
   }
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = (() => {
+    let err;
+    const T3 = [["WebGLRenderer", { antialias: !LITE }], ["WebGLRenderer", { antialias: false, powerPreference: "low-power" }], ["WebGL1Renderer", { antialias: false, stencil: false }]];
+    for (const [n, o] of T3) {
+      if (!THREE[n]) continue;
+      try {
+        const r = new THREE[n](Object.assign({ canvas }, o));
+        if (!r.getContext().isContextLost()) return r;
+        err = new Error("WebGL context lost");
+      } catch (e) {
+        err = e;
+      }
+      const c = canvas.cloneNode(false);
+      canvas.replaceWith(c);
+      canvas = c;
+    }
+    throw err;
+  })();
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    if (!window.__ready) return window.__fail("WebGL context lost");
+    try {
+      localStorage.setItem("dkgp-lite", "1");
+    } catch (e2) {
+    }
+    setTimeout(() => location.reload(), 300);
+  });
   renderer.debug.checkShaderErrors = false;
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.toneMappingExposure = 1.05;
   let pmrem = null, envRT = null, gradePass = null;
   const LOWQ = matchMedia("(pointer:coarse)").matches;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, LOWQ ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1 : LOWQ ? 1.5 : 2));
   var composer = null, renderPass = null, bloomPass = null, HQ = !LOWQ;
-  initComposer2();
+  if (!LOWQ && !LITE) initComposer2();
   let shN = 0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const camera = new THREE.PerspectiveCamera(68, 1, 0.5, 3500);
-  let noShadow = false, PR = Math.min(devicePixelRatio, LOWQ ? 1.5 : 2), qN = 0, qS = 0, qW = 0;
+  let noShadow = LITE, PR = Math.min(devicePixelRatio, LITE ? 1 : LOWQ ? 1.5 : 2), qN = 0, qS = 0, qW = 0;
   addEventListener("resize", resize2);
   resize2();
   const GM = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
@@ -24186,9 +24237,21 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
   setTouch2(touchMode);
   $("#hqTog").checked = HQ;
   $("#hqTog").onchange = (e) => {
+    if (e.target.checked && !composer) {
+      initComposer2();
+      if (composer) {
+        resize2();
+        if (typeof scene !== "undefined" && scene) renderPass.scene = scene;
+        if (TH && bloomPass) {
+          bloomPass.strength = TH.bloom[0];
+          bloomPass.radius = TH.bloom[1];
+          bloomPass.threshold = TH.bloom[2];
+        }
+      }
+    }
     HQ = e.target.checked && !!composer;
+    e.target.checked = HQ;
   };
-  if (!composer) $("#hqTog").closest("label").remove();
   let AC = null, engT, engTG, eng, engG, engF, sqG, sqF, wdG, wdF, muted = false;
   let BL = null;
   let SQ = null;
