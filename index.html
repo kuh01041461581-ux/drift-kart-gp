@@ -7620,19 +7620,21 @@ body.touch #rt b {
 
 <script>(function(){var m=/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent),v=m?+m[1]:0;
 var tries=0,first='',shown=false;try{tries=+sessionStorage.getItem('dkgp-try')||0}catch(e){}
-function lite(){try{localStorage.setItem('dkgp-lite','1')}catch(e){}}
-function again(){try{sessionStorage.setItem('dkgp-try',String(tries+1))}catch(e){return false}try{if(+sessionStorage.getItem('dkgp-try')!==tries+1)return false}catch(e){return false}lite();setTimeout(function(){location.reload()},500);return true}
+try{localStorage.removeItem('dkgp-lite')}catch(e){}
+function lite(){try{localStorage.setItem('dkgp-lite2','1')}catch(e){}}
+function again(g){try{sessionStorage.setItem('dkgp-try',String(tries+1))}catch(e){return false}try{if(+sessionStorage.getItem('dkgp-try')!==tries+1)return false}catch(e){return false}if(g)lite();setTimeout(function(){if(!window.__ready)location.reload()},500);return true}
 window.__retry=function(){try{sessionStorage.setItem('dkgp-try','0')}catch(e){}lite();location.reload()};
 // a failed start is tried again by itself, twice, with the light settings; only then does the player see a message
-window.__fail=function(e){if(window.__ready||shown)return;var p=document.getElementById('loadT');if(!p)return;e=String(e);shown=true;p.style.cssText='white-space:normal';
- if(tries<2&&again()){p.textContent='가벼운 설정으로 다시 시도하는 중…';return}
- p.style.cssText='white-space:normal;color:#b03a00;font-weight:700';var gl=/WebGL|context|precision/i.test(e);
- p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,160)+' / 엔진 '+(v||'?')+')';
+window.__fail=function(e){if(window.__ready||shown)return;var p=document.getElementById('loadT');if(!p)return;e=String(e);shown=true;p.style.cssText='white-space:normal';var gl=/WebGL|context|precision|초과/i.test(e);
+ if(tries<2&&again(gl)){p.textContent='다시 시도하는 중…';return}
+ p.style.cssText='white-space:normal;color:#b03a00;font-weight:700';gl=/WebGL|context|precision/i.test(e);
+ p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,220)+' / 엔진 '+(v||'?')+' / 1.47)';
  var b=document.createElement('button');b.textContent='다시 시도';b.style.cssText='display:block;margin:12px auto 0;padding:12px 26px;border:0;border-radius:12px;background:#ff8a1f;color:#fff;font-weight:800;font-size:17px';b.onclick=window.__retry;p.appendChild(b)};
-// errors of scripts that an in-app browser injects are not ours: wait and see whether the game starts anyway
-window.addEventListener('error',function(e){if(!e.message)return;var ours=e.message!=='Script error.'&&(!e.filename||e.filename.split('?')[0].split('#')[0]===location.href.split('?')[0].split('#')[0]);if(ours&&e.lineno)window.__fail(e.message);else{first=first||e.message;setTimeout(function(){window.__fail(first)},15000)}});
+// An error event alone never means that the game failed: browsers and apps run scripts of their own in the page.
+// The game failed only when its own script did not reach its last line, or when the start itself reports it.
+window.addEventListener('error',function(e){if(!e.message)return;var f=String(e.filename||'').split('/').pop().split(/[?#]/)[0].slice(-24);first=e.message+' @'+f+':'+(e.lineno||0)+':'+(e.colno||0)});
+document.addEventListener('DOMContentLoaded',function(){if(!window.__main)return window.__fail(first||'게임 코드가 시작되지 않음');setTimeout(function(){window.__fail('시작 시간 초과 '+first)},75000)});
 setTimeout(function(){if(!window.__ready&&!shown){var p=document.getElementById('loadT');if(p)p.textContent='불러오는 데 시간이 걸리고 있어요. 조금만 기다려 주세요…'}},9000);
-setTimeout(function(){window.__fail(first||'시작 시간 초과')},60000);
 
 var A=Array.prototype;if(!A.flat)A.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,x){return a.concat(d>0&&Array.isArray(x)?x.flat(d-1):[x])},[])};if(!A.flatMap)A.flatMap=function(f,s){return this.map(f,s).flat()};
 if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(p){o[p[0]]=p[1]});return o}})()</script>
@@ -23780,7 +23782,7 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
   let canvas = $("#gl");
   let LITE = false;
   try {
-    LITE = localStorage.getItem("dkgp-lite") === "1";
+    LITE = localStorage.getItem("dkgp-lite2") === "1";
   } catch (e) {
   }
   {
@@ -23820,7 +23822,7 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
     e.preventDefault();
     if (!window.__ready) return window.__fail("WebGL context lost");
     try {
-      localStorage.setItem("dkgp-lite", "1");
+      localStorage.setItem("dkgp-lite2", "1");
     } catch (e2) {
     }
     setTimeout(() => location.reload(), 300);
@@ -24620,6 +24622,7 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
   }, keys, get player() {
     return player;
   }, startRace: startRace2 };
+  window.__main = 1;
 }
 </script>
 </body>
