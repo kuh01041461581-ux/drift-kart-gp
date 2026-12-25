@@ -455,7 +455,7 @@ body.touch .kkeys {
   color: #9fb0d6;
   margin: 8px 0 0;
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
   #menu {
     flex-direction: column;
     justify-content: space-between;
@@ -521,7 +521,7 @@ body.touch .kkeys {
   <p class="ld" id="loadT">카트와 트랙 불러오는 중…</p>
  </div>
  <div class="card">
-  <div class="hd"><button id="bk" data-tab="home" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="hdT">경주 준비</b><button id="gear" data-tab="set">조작·설정</button></div>
+  <div class="hd"><button id="bk" class="hide" data-tab="home" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="hdT">경주 준비</b><button id="gear" data-tab="set">조작·설정</button></div>
   <div class="tabp" id="p-home"><div class="modes" id="modeSel"><button data-m="speed"><b>스피드전</b><span>드리프트로 부스터를 모아요</span></button><button data-m="item"><b>아이템전</b><span>상자를 먹고 아이템을 써요</span></button></div><div class="modes tm" id="teamSel"><button data-g="0"><b>개인전</b><span>5명이 순위를 겨뤄요</span></button><button data-g="1"><b>팀전</b><span>레드 · 블루 3 대 3</span></button></div><p class="note" id="teamNote"></p>
    <button class="sum trk" data-tab="track"><i id="sT"></i><span><small>맵</small><b id="sTn"></b><em id="sTi"></em></span><u>바꾸기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></u></button>
    <div class="sum2"><button class="sum" data-tab="rider"><i id="sR"></i><span><small>캐릭터</small><b id="sRn"></b></span></button><button class="sum" data-tab="kart"><i id="sK"></i><span><small>카트</small><b id="sKn"></b></span></button></div></div>
@@ -3770,7 +3770,13 @@ body.touch #rt b {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 760px) {
+@media (min-aspect-ratio: 1/1) {
+  #menu .card {
+    flex: none;
+    width: min(470px, 58vw);
+  }
+}
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
   #menu .card {
     max-height: 70vh;
   }
@@ -4300,7 +4306,7 @@ body.touch .kkeys {
   color: #9fb0d6;
   margin: 8px 0 0;
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
   #menu {
     flex-direction: column;
     justify-content: space-between;
@@ -7522,7 +7528,13 @@ body.touch #rt b {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 760px) {
+@media (min-aspect-ratio: 1/1) {
+  #menu .card {
+    flex: none;
+    width: 58vw;
+  }
+}
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
   #menu .card {
     max-height: 70vh;
   }
@@ -7627,8 +7639,8 @@ window.__retry=function(){try{sessionStorage.setItem('dkgp-try','0')}catch(e){}l
 // a failed start is tried again by itself, twice, with the light settings; only then does the player see a message
 window.__fail=function(e){if(window.__ready||shown)return;var p=document.getElementById('loadT');if(!p)return;e=String(e);shown=true;p.style.cssText='white-space:normal';var gl=/WebGL|context|precision|초과/i.test(e);
  if(tries<2&&again(gl)){p.textContent='다시 시도하는 중…';return}
- p.style.cssText='white-space:normal;color:#b03a00;font-weight:700';gl=/WebGL|context|precision/i.test(e);
- p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,220)+' / 엔진 '+(v||'?')+' / 1.47)';
+ p.style.cssText='white-space:normal;color:#ffd0b0;font-weight:700';gl=/WebGL|context|precision/i.test(e);
+ p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,220)+' / 엔진 '+(v||'?')+' / 1.48)';
  var b=document.createElement('button');b.textContent='다시 시도';b.style.cssText='display:block;margin:12px auto 0;padding:12px 26px;border:0;border-radius:12px;background:#ff8a1f;color:#fff;font-weight:800;font-size:17px';b.onclick=window.__retry;p.appendChild(b)};
 // An error event alone never means that the game failed: browsers and apps run scripts of their own in the page.
 // The game failed only when its own script did not reach its last line, or when the start itself reports it.
@@ -24235,7 +24247,7 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
     } catch (_) {
     }
   };
-  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("#fsBtn").remove();
+  if (window.DKApp || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("#fsBtn").remove();
   setTouch2(touchMode);
   $("#hqTog").checked = HQ;
   $("#hqTog").onchange = (e) => {
@@ -24293,7 +24305,6 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
   window.__hide = () => {
     if (state === "race" || state === "count") togglePause2();
   };
-  if (window.DKApp) $("#fsBtn").style.display = "none";
   $("#pauseBtn").onclick = togglePause2;
   $("#resumeBtn").onclick = togglePause2;
   const GN = 12;
