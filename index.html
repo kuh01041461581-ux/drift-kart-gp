@@ -2741,7 +2741,7 @@ body:not(.touch) #fsBtn {
   color: #d42a10;
   border-color: #fff;
 }
-.slot.on.tb {
+.slot.on.tmb {
   background:
     linear-gradient(
       160deg,
@@ -2750,10 +2750,10 @@ body:not(.touch) #fsBtn {
       #1446e0);
   box-shadow: 0 0 14px #4fb4ff, inset 0 0 0 2px rgba(0, 40, 150, .4);
 }
-.slot.on.tb svg {
+.slot.on.tmb svg {
   color: #0f3fd8 !important;
 }
-#tBoost.tb[data-n]:not([data-n="0"]) {
+#tBoost.tmb[data-n]:not([data-n="0"]) {
   background:
     radial-gradient(
       circle at 50% 34%,
@@ -6663,7 +6663,7 @@ body:not(.touch) #fsBtn {
   color: #d42a10;
   border-color: #fff;
 }
-.slot.on.tb {
+.slot.on.tmb {
   background:
     linear-gradient(
       160deg,
@@ -6672,10 +6672,10 @@ body:not(.touch) #fsBtn {
       #1446e0);
   box-shadow: 0 0 14px #4fb4ff, inset 0 0 0 2px rgba(0, 40, 150, .4);
 }
-.slot.on.tb svg {
+.slot.on.tmb svg {
   color: #0f3fd8 !important;
 }
-#tBoost.tb[data-n]:not([data-n="0"]) {
+#tBoost.tmb[data-n]:not([data-n="0"]) {
   background:
     radial-gradient(
       circle at 50% 34%,
@@ -7969,7 +7969,7 @@ window.__retry=function(){try{sessionStorage.setItem('dkgp-try','0')}catch(e){}l
 window.__fail=function(e){if(window.__ready||shown)return;var p=document.getElementById('loadT');if(!p)return;e=String(e);shown=true;p.style.cssText='white-space:normal';var gl=/WebGL|context|precision|초과/i.test(e);
  if(tries<2&&again(gl)){p.textContent='다시 시도하는 중…';return}
  p.style.cssText='white-space:normal;color:#ffd0b0;font-weight:700';gl=/WebGL|context|precision/i.test(e);
- p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,220)+' / 엔진 '+(v||'?')+' / 1.54)';
+ p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,220)+' / 엔진 '+(v||'?')+' / 1.55)';
  var b=document.createElement('button');b.textContent='다시 시도';b.style.cssText='display:block;margin:12px auto 0;padding:12px 26px;border:0;border-radius:12px;background:#ff8a1f;color:#fff;font-weight:800;font-size:17px';b.onclick=window.__retry;p.appendChild(b)};
 // An error event alone never means that the game failed: browsers and apps run scripts of their own in the page.
 // The game failed only when its own script did not reach its last line, or when the start itself reports it.
@@ -23848,9 +23848,9 @@ T4k1VIJkz0j2LvtAsn8qO5j9oAFcsoM5AJJ9opEuVo/smY5yMW0kOqhEJGqCZG9ojMYMHaKtys7mEEj2
     $("#gauge").classList.toggle("full", player.gauge >= 100);
     document.querySelectorAll(".slot").forEach((el, i) => {
       el.classList.toggle("on", i < (IT ? player.items.length : player.boosters));
-      el.classList.toggle("tb", !IT && i < (player.tb || 0));
+      el.classList.toggle("tmb", !IT && i < (player.tb || 0));
     });
-    $("#tBoost").classList.toggle("tb", !IT && player.tb > 0);
+    $("#tBoost").classList.toggle("tmb", !IT && player.tb > 0);
     itemHud2();
     speedHud2(dt);
     $("#instHint").style.opacity = player.instOpen ? 1 : 0;
