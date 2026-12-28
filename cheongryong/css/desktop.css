@@ -1,0 +1,45 @@
+/* 기기별 차이: 휴대폰은 엄지, PC는 마우스와 자판 */
+.kh{display:none}
+/* 휴대폰과 태블릿: 누르는 자리는 넉넉하게, 눌린 느낌은 바로 */
+@media(pointer:coarse){.btn,.seg3 button,.mos button{min-height:48px}.btn:active,.card:active,.oc:active,.nb_:active{transform:translateY(2px)}button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}}
+@media(max-width:999px){.mb .btns{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom))}}
+/* PC */
+@media(min-width:1000px){
+:root{--pg:max(24px,calc(50vw - 700px))}
+/* 위쪽 한 줄: 학교, 메뉴, 수치 */
+#bar,.dk #bar{height:60px;box-sizing:border-box;padding:0 var(--pg) 7px!important;gap:16px;margin:0 calc(50% - 50vw);z-index:20}
+#bar .row{gap:10px;min-width:0;flex:0 0 auto}#bar h2{font-size:21px;max-width:170px}#bar .row .lg_,#bar .emb{width:30px;height:34px}#bar .date{font-size:13.5px;margin:0;opacity:.92}#gear{width:36px;height:36px;margin:0;font-size:18px;border-radius:6px}#gear:hover{background:#ffffff26}
+#nav,.dk #nav{position:fixed!important;top:0;left:calc(var(--pg) + 388px);right:auto;z-index:21;margin:0!important;padding:0!important;height:53px;background:none!important;border:0!important;gap:2px}
+#nav button{min-height:53px;padding:0 15px;font-size:15.5px;font-weight:600;gap:7px;color:var(--ti)!important;opacity:.8;border-radius:0}#nav svg{font-size:17px}#nav button:hover:not(.on){background:#ffffff22!important;opacity:1}#nav .on{opacity:1;background:#0000002e!important}#nav .on::before{height:4px;background:#ffcb45!important;bottom:0;top:auto}#nav em{top:9px;right:6px}
+.gz,.dk #bar .gz{flex:0 0 auto;margin-left:auto!important;display:flex!important;gap:0}.gz div{padding:0 13px!important;display:flex;align-items:baseline;gap:7px;border-left:1px solid #ffffff3d}.gz div:first-child{border:0}.gz span{font-size:12.5px!important}.gz b{font-size:20px!important}.gz i{display:none!important}
+#view{padding-top:18px}.v-home{padding-top:0!important}.stg{height:calc(100vh - 60px)!important}
+#modal.side{top:60px!important}
+/* 버튼: 마우스에 맞는 크기 */
+.btn{min-height:40px;padding:6px 18px;font-size:15px;cursor:pointer;transition:transform .08s,filter .08s}.btn.sm{min-height:32px;padding:3px 12px;font-size:13.5px}.btn.full{width:auto;min-width:220px}
+.btn:hover:not(:disabled){filter:brightness(.95);transform:translateY(-1px)}.btn.hot:hover:not(:disabled){filter:brightness(1.08)}.btn:active{transform:translateY(1px)!important}
+button:focus-visible{outline:3px solid #ffcb45;outline-offset:2px}.seg button{min-height:40px;font-size:15px}.seg3 button{min-height:36px;font-size:14.5px}.mos button{min-height:38px;font-size:14px}.seg3 button:hover:not(.on),.mos button:hover:not(.on),.seg button:hover:not(.on){background:var(--tint)}
+/* 창: 버튼을 오른쪽 아래로 모은다 */
+#modal:not(.side):not(.vn) .mb .btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px;padding-top:14px}#modal:not(.side):not(.vn) .mb .btns .btn{width:auto;min-width:132px;min-height:42px;flex:0 1 auto}#modal:not(.side):not(.vn) .mb .btns .btn.hot{order:9;min-width:176px}
+#modal:not(.side):not(.vn) .mb:has(.btns .btn:nth-child(5)) .btns .btn{flex:1 1 30%;order:0;min-width:0}
+#modal.side .mb .btn{min-height:42px}.mb h2{font-size:23px}
+/* 로비 */
+.nb_{cursor:pointer;transition:transform .1s}.nb_:hover,.who_:hover,.fcs button:hover,.say:hover{transform:translateY(-2px)}.sd_ .nb_{min-width:172px;padding:6px 14px 7px 12px}.sd_ .nb_ b{font-size:15.5px}.sd_ .nb_ span{font-size:13px}.sd_ .nb_ i{font-size:22px}
+.kh{display:inline-grid;place-content:center;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;font:700 12px/1 var(--num);font-style:normal;border-radius:4px;background:#0d111933;color:inherit;margin-left:6px;vertical-align:2px}#nav .kh{background:#ffffff2e;margin-left:0}
+/* 목록은 촘촘하게, 마우스를 올린 줄은 강조 */
+.ro{cursor:pointer}.ro:hover{background:#fff6cf!important}.prs{grid-template-columns:1fr 1fr}.pr{transition:box-shadow .1s}.pr:hover{box-shadow:0 0 0 2px var(--td)}
+.card{cursor:pointer}.stt{min-height:0}
+.emp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+}
+@media(min-width:1000px) and (max-width:1330px){#nav,.dk #nav{left:calc(var(--pg) + 330px)}#nav button{padding:0 9px;font-size:14.5px}#nav svg,#nav .kh{display:none}.gz div{padding:0 8px!important}.gz b{font-size:17px!important}#bar h2{max-width:130px;font-size:18px}}
+@media(hover:none){.kh{display:none!important}}
+/* 스카우트 명단이 없을 때 */
+.emp{margin-top:14px}.emp section{border:2px solid var(--rule);border-radius:9px;padding:12px 14px;background:var(--sheet)}.emp h4{margin:0 0 6px;font:700 16px/1.25 var(--hd)}.emp b{color:var(--seam)}.emp p{margin:0;font-size:14px;line-height:1.5}@media(max-width:999px){.emp{display:grid;gap:9px}}
+@media(min-width:1000px){.mb .btn.full,.row .btn.full,#modal.side .btn{min-width:0}#modal.side .mb{overflow-x:hidden}}
+@media(min-width:1000px){.base .kh,.plate_ .kh{margin:5px auto 0;width:max-content}}
+@media(min-width:1000px){
+#match{grid-template-columns:minmax(0,1fr) 440px}.cmd{zoom:1;padding:10px 12px;gap:8px}#match .cmd .bs{grid-template-columns:repeat(4,1fr);gap:7px}#match .cmd .bs .oc{min-height:104px}#match .cmd .bs .oc span{padding:3px 2px 4px}
+.mb:has(.set){width:min(860px,94vw)}.mb:has(.set){display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}.mb:has(.set)>h2,.mb:has(.set)>.btns{grid-column:1/-1}.set{margin:0 0 13px}
+.spk img{height:128px;object-fit:contain;object-position:50% 100%}
+}
+@media(min-width:1000px) and (max-height:960px){#match .vs>div{min-height:86px}.vs img{width:84px;height:84px}#match .vs>div{background:linear-gradient(90deg,var(--c) 0 92px,#fdfdfd 92px)!important}.vs .vc_ b{font-size:20px}.vs p{font-size:13.5px}#match .vs .vc_ .zb.mini{height:52px;width:44px}.zt{grid-template-columns:128px 1fr}#match .cmd .bs .oc{min-height:92px}#match .oc .ar{transform:scale(.8);transform-origin:50% 0}.zi .tc button{min-height:44px}.cmd{gap:7px;padding:8px 12px}}
+@media(min-width:1600px){#match{grid-template-columns:minmax(0,1fr) 500px}}

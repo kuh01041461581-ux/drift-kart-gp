@@ -1,0 +1,15 @@
+// 응원 구호와 취주악: 여러 목소리를 겹쳐 만든 관중 외침(안타, 홈런, 삼진 등)과 트럼펫·트롬본·튜바 가락을 박자에 맞춰 낸다.
+// 선수 이름은 중계 음성의 이름 조각을 여러 겹으로 겹쳐 여럿이 외치는 소리로 만든다. 소리는 snd/chant.mp3, 자리는 snd/chant.json
+const CHT=(()=>{let ix=null,sb=null,ld=null,bus=null,busy=0,lp=null,on=1;
+ const ac=()=>SFX.ac,ok=()=>on&&SFX.isOn&&typeof CAST!=='undefined';
+ const load=()=>ld||(ld=Promise.all([fetch('snd/chant.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('snd/chant.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac().decodeAudioData(b))]).then(([j,b])=>{ix=j;sb=b;return 1}).catch(()=>{ld=null;return 0}));
+ const out=()=>{if(bus)return bus;const a=ac(),f=a.createBiquadFilter();bus=a.createGain();bus.gain.value=.85;f.type='lowpass';f.frequency.value=7000;bus.connect(f);f.connect(a.destination);return bus};
+ const clip=(k,t,v=1,rate=1)=>{const q=ix&&ix[k];if(!q||!sb)return null;const a=ac(),s=a.createBufferSource(),g=a.createGain();s.buffer=sb;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(out());s.start(Math.max(a.currentTime,t),q[0],q[1]);return s};
+ // 이름을 여럿이 외친다: 높낮이와 박자가 조금씩 다른 일곱 겹
+ const name=async(n,t,v=1)=>{let b=null;try{b=await CAST.VO.name(n)}catch(e){}if(!b)return 0;const a=ac();for(let i=0;i<7;i++){const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=1.05+(i-3)*.03+Math.random()*.012;g.gain.value=v*(.30+Math.random()*.18);s.connect(g);g.connect(out());s.start(Math.max(a.currentTime,t+Math.random()*.05))}return 1};
+ // 박자에 맞춰 외친다. L의 원소: 'n' 이름, 'd' 북 네 박, null 쉼, 's_'로 시작하면 떼창 응원가(hit, hr, k, run, fight, win), 그 밖에는 낱말 열쇠(anta, homrun, samjin ...)
+ const say=async(p,L,o={})=>{if(!ok())return;if(!await load())return;const a=ac(),now=a.currentTime;if(now<busy-.15&&!o.force)return;const b=o.beat||.5,t0=Math.max(now,o.force?now:busy)+.05+(o.dl||0);let t=t0;if(o.riff&&ix['r_'+o.riff]){clip('r_'+o.riff,t0,o.rv||.5);if(!o.over)t+=ix['r_'+o.riff][1]*.62}const nm=p&&p.n||'';for(const k of L){if(k&&k[0]==='s'&&k[1]==='_'&&ix[k]){clip(k,t,(o.v||1)*.95);t+=ix[k][1]*.97;continue}if(k==='n'){if(nm)name(nm,t,o.v||1)}else if(k==='d')clip('r_drum',t,.5);else if(k)clip('w_'+k,t,(o.v||1)*.85);t+=k==='d'?b*4:k==='n'?b*1.6:b*1.25}busy=t+.25};
+ // 기회 때 되풀이하는 가락(배경음악 대신)
+ const loop=v=>{if(!v||!ok()){if(lp){clearInterval(lp.iv);try{lp.g.gain.setTargetAtTime(0,ac().currentTime,.25)}catch(e){}lp=null}return}if(lp)return;lp={iv:0,g:null};load().then(k=>{if(!k||!lp)return;const a=ac(),g=a.createGain(),q=ix.r_loops||ix.r_loop,L=60/126*8;g.gain.value=0;g.gain.setTargetAtTime(.34,a.currentTime,.4);g.connect(out());lp.g=g;let t=a.currentTime+.1;const one=()=>{if(!lp)return;const a=ac();while(t<a.currentTime+1.2){const s=a.createBufferSource();s.buffer=sb;s.connect(g);s.start(Math.max(a.currentTime,t),q[0],q[1]);t+=L}};one();lp.iv=setInterval(one,500)})};
+ const stop=()=>{loop(0);busy=0;if(bus)try{bus.gain.setTargetAtTime(0,ac().currentTime,.15);bus=null}catch(e){}};
+ return{load,say,loop,stop,get looping(){return!!lp},set on(v){on=v;if(!v)stop()}}})();

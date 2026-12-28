@@ -1,0 +1,104 @@
+// 코치진, 선수 목표, 팬, 외출. 훈련을 고르는 재미를 만드는 부분
+const COT={bat:'타격 코치',pit:'투수 코치',body:'트레이닝 코치',field:'수비 주루 코치',mind:'전력 분석 코치'},COQ={hot:['열혈','훈련 효과가 더 큽니다'],care:['세심','함께하는 훈련의 실패율이 10% 낮습니다'],eye:['눈썰미','스킬 힌트를 자주 알려 줍니다'],fun:['유쾌','함께 훈련하면 사기가 오릅니다']};
+// 코치는 어른 얼굴만 쓴다. 예전 저장에 남은 학생 얼굴은 불러올 때 바꾼다
+const COF=[29,54,30,57,71,31,74,56,76,53,25],coFace=id=>COF[(+String(id).slice(1)||0)*3%COF.length],coFix=()=>{for(const c of[...(S.co||[]),...(S.cop||[])])if(!c.al&&!COF.includes(c.face))c.face=coFace(c.id)};
+const mkCoach=(r,a)=>({id:'k'+(S.cid=(S.cid||0)+1),n:a?a.n:mkName(),ty:a?(a.pos==='P'?'pit':pick(['bat','field'])):pick(Object.keys(COT)),r,q:pick(Object.keys(COQ)),face:a?a.face:coFace('k'+S.cid),bd:a?35:0,al:a?a.team:''});
+const coCost=c=>Math.round([0,60,170,340][c.r]*(c.al?.6:1)/5)*5,coMax=()=>(S.fame>=55?4:S.fame>=25?3:2)+(rdI()>=2?1:0)+(rdI()>=5?1:0);
+const coaches=()=>{if(!S.co){S.co=[];const c=mkCoach(1);S.co.push(c)}return S.co};
+// 후보는 석 달에 한 번 바뀐다. 졸업한 동문이 코치로 돌아오기도 한다
+function coPool(){const k=S.year*4+Math.floor(S.t/9);if(S.copT!==k||!S.cop){S.copT=k;const on=new Set(coaches().map(c=>c.n)),al=(S.alumni||[]).filter(a=>S.year-a.y>=1&&!on.has(a.n));S.cop=[0,1,2].map(()=>{const r=R()+S.fame*.003;return mkCoach(r>.95?3:r>.55?2:1)});if(al.length&&R()<.7){const a=pick(al);S.cop[2]=mkCoach(a.star>=4||['KBO','NPB','MLB'].includes(a.to)?3:2,a)}}return S.cop}
+const coHire=c=>{S.money-=coCost(c);S.co.push(c);S.cop=S.cop.filter(x=>x!==c)};
+// 훈련 카드에 코치를 앉힌다. 자기 분야에 있을 확률이 높다
+function coSeat(){for(const h of S.hand)h.c=[];for(const c of coaches()){const own=S.hand.filter(h=>TRAIN[h.k].c===c.ty&&h.c.length<2),any=S.hand.filter(h=>h.c.length<2),L=own.length&&R()<.62?own:any;if(L.length)pick(L).c.push(c.id)}}
+// 이 선수가 이 훈련을 하면 얼마나 오르는지 미리 보여 준다
+function estGain(p,h){const T=TRAIN[h.k],f=S.focus.includes(p.id)?1.9:1,inn=(h.w||[]).includes(p.id),L=[0,1,1.45,2.1][h.lv]*(S.stam<25?.7:1)*(mk('tr')?1.08+bondLv()*.01:1)*(.88+S.mor/100*.24)*facMul(T.f)*coMul(h),o={};for(const k in T.e)if(p.st[k]!==undefined){const r=cl((p.cap[k]-p.st[k])/22,.03,1.15),v=p.st[k];o[k]=T.e[k]*L*f*GRW*(inn?1.5+((p.bd||0)>=80?.35:0):1)*stV(p,'g')*capMul(p)*r*(v>66?Math.max(.22,1-(v-66)*GDMP):1)}return o}
+const capMul=p=>(rdI()>=6?1.05:1)*tenMul(p)*(capOn('model')?1.05:1)*(capOn('bro')&&p&&p.g===1?1.12:1);const coOf=h=>(h.c||[]).map(i=>coaches().find(c=>c.id===i)).filter(Boolean),coRain=(h,c)=>c.bd>=80&&c.ty===TRAIN[h.k].c,coMul=h=>coOf(h).reduce((m,c)=>m*(1+c.r*.045+(c.ty===TRAIN[h.k].c?.08:0)+(c.q==='hot'?.05:0)+(coRain(h,c)?.22+c.r*.06:0)),1);
+// 집중 육성 선수의 목표
+const GLT={h:['안타',[7,10],0],rbi:['타점',[5,8],0],sb:['도루',[2,4],0],pk:['탈삼진',[12,20],1],w:['선발승',[1,2],1]};
+function goalFor(p){if(p.gl&&p.gl.t>stNow()||S.t>16&&S.t<36)return;const o=Object.keys(GLT).filter(k=>GLT[k][2]===(isP(p)?1:0)&&(k!=='sb'||p.st.spd>55)),k=pick(o);p.gl={k,n:ri(...GLT[k][1]),b:(p.of||{})[k]||0,t:stNow()+Math.min(7,17-S.t)}}
+const glNow=p=>p.gl&&p.gl.t>stNow()?Math.max(0,((p.of||{})[p.gl.k]||0)-p.gl.b):0,glTxt=p=>p.gl&&p.gl.t>stNow()?`${GLT[p.gl.k][0]} ${Math.min(glNow(p),p.gl.n)}/${p.gl.n}`:'';
+function glCheck(){const O=[];for(const p of S.pl)if(p.gl&&p.gl.t>stNow()&&glNow(p)>=p.gl.n){const t=`${GLT[p.gl.k][0]} ${p.gl.n}개`;p.gl=null;p.spt=(p.spt||0)+45;p.aw=cl(p.aw+18,0,100);p.cond=5;bdUp(p,12);O.push(`${p.n}, 목표 달성! ${t}. 스킬 포인트 +45, 각성 +18, 컨디션 최고`)}return O}
+// 팬: 활약할수록 늘고, 고비마다 별명이 붙는다
+const FAN=[[300,'교내 스타'],[1200,'동네 스타'],[4000,'전국구 스타'],[10000,'고교야구의 얼굴']],fanT=p=>{let t='';for(const[n,x]of FAN)if((p.fan||0)>=n)t=x;return t};
+function fanUp(p,perf,imp){const a=p.fan||0,n=Math.round(Math.max(.3,perf)*(9+S.fame*.8)*(imp?2.2:1));p.fan=a+n;const c=FAN.find(([k])=>a<k&&p.fan>=k);if(c){S.fame=cl(S.fame+.8,0,100);S.mor=cl(S.mor+3,0,100);return`${jj(p.n,'이','가')} '${c[1]}' 별명을 얻었습니다. 팬 ${p.fan.toLocaleString('ko-KR')}명`}return''}
+// 외출과 보건실
+const OUT=[['바닷가','모래사장에서 전력 질주 시합이 벌어졌습니다.',()=>{for(const p of S.pl)growth(p,'spd',.8);return'전원 주루 소폭 상승'}],['노래방','벤치 멤버의 뜻밖의 가창력에 모두 기립했습니다.',()=>{for(const p of S.pl)bdUp(p,6);return'전원 유대 상승'}],['프로야구장','관중석에서 보는 타구 소리는 달랐습니다. 모두 말없이 그라운드를 봅니다.',()=>{for(const p of S.pl)p.spt=(p.spt||0)+8;return'전원 스킬 포인트 +8'}],['찜질방','삶은 달걀을 서로의 이마에 깨뜨리며 웃었습니다.',()=>{for(const p of S.pl)p.fat=cl(p.fat-12,0,100);return'전원 피로 추가 -12'}],['분식집','떡볶이 마지막 한 개를 걸고 가위바위보가 시작됐습니다.',()=>{const p=pick(S.pl);p.cond=5;return`${p.n}의 컨디션 최고`}],['뒷산 산책','정상에서 학교 운동장이 손바닥만 하게 보였습니다.',()=>{for(const p of S.pl)growth(p,'men',1.2);return'전원 멘탈 상승'}]];
+function outing(){for(const p of S.pl){p.fat=cl(p.fat-20,0,100);if(R()<.5)p.cond=cl(p.cond+1,1,5)}S.stam=cl(S.stam+20,0,100);S.mor=cl(S.mor+9,0,100);const o=pick(OUT);return{n:o[0],x:o[1],e:'전원 피로 -20, 사기 +9. '+o[2]()}}
+function clinic(){const L=[...S.pl].sort((a,b)=>b.fat-a.fat).slice(0,8),c=[];for(const p of S.pl){if(stOf(p).some(s=>STS[s.k].bad)){cureSt(p);c.push(p.n)}if(p.inj>0)p.inj=Math.max(0,p.inj-2);p.fat=cl(p.fat-14,0,100)}for(const p of L)p.fat=cl(p.fat-35,0,100);S.stam=cl(S.stam+25,0,100);return`가장 지친 여덟 명의 피로 -49, 나머지 -14, 부상 회복 2턴 단축${c.length?`. ${jj(c.join(', '),'이','가')} 나쁜 상태에서 벗어났습니다`:''}`}
+
+/* ---- 감독의 눈: 선수마다 숨은 버릇이 있고, 기록과 몸짓에서 단서를 찾아 고친다 ---- */
+const HAB={
+ open:{t:'B',n:'앞어깨가 먼저 열린다',e:{con:-6},k:'con',s:'바깥쪽 공에 헛스윙이 유난히 많습니다',v:{back:'등 번호가 공보다 먼저 투수에게 보입니다. 어깨가 벌써 돌아가 있습니다.',side:'배트가 몸에서 멀리 돌아 나옵니다. 바깥쪽 공까지 배트 끝이 닿지 않습니다.',ask:'"바깥쪽 공이 자꾸 멀어 보여요. 당기려고 하는 건 아닌데…"'},r:'바깥쪽 공을 반대 방향으로 밀어 치기'},
+ head:{t:'B',n:'머리가 따라 돈다',e:{con:-4,eye:-4},k:'eye',s:'한복판 공도 자주 놓칩니다',v:{back:'치는 순간 얼굴이 벌써 외야를 봅니다. 공은 아직 배트에 있는데요.',side:'턱이 들립니다. 눈높이가 스윙마다 위아래로 흔들립니다.',ask:'"맞는 순간이 안 보여요. 소리로만 알아요."'},r:'맞는 자리에 시선을 남기고 셋까지 세기'},
+ lunge:{t:'B',n:'체중이 앞으로 쏠린다',e:{pow:-6},k:'pow',s:'변화구만 오면 힘없는 땅볼이 됩니다',v:{back:'앞발이 땅에 닿기도 전에 엉덩이가 투수 쪽으로 나가 있습니다.',side:'머리가 앞무릎보다 앞에 있습니다. 뒷발은 벌써 떠 있습니다.',ask:'"느린 공이 오면 기다리지를 못하겠어요. 몸이 먼저 나가요."'},r:'뒷발에 체중을 남기고 멈췄다가 치기'},
+ late:{t:'B',n:'준비가 늦다',e:{con:-5,pow:-2},k:'con',s:'빠른 공은 전부 밀려서 파울이 됩니다',v:{back:'투수가 공을 놓은 뒤에야 배트를 뒤로 뺍니다.',side:'앞발을 딛는 순간 손이 아직 뒤로 가는 중입니다. 늘 반 박자 늦습니다.',ask:'"140이 넘으면 공이 갑자기 앞에 와 있어요."'},r:'투수가 다리를 들 때 미리 배트를 빼 두기'},
+ elbow:{t:'P',n:'팔꿈치가 처진다',e:{ctl:-5,vel:-2},k:'ctl',s:'공이 옆으로 새고 구속이 들쭉날쭉합니다',v:{back:'공을 놓는 순간 팔꿈치가 어깨선보다 한 뼘 아래에 있습니다.',side:'손이 공 옆을 훑고 지나갑니다. 회전축이 누워 있습니다.',ask:'"던지고 나면 팔꿈치 안쪽이 뻐근해요. 아프진 않아요, 진짜로요."'},r:'수건을 쥐고 팔 높이를 맞추는 섀도 피칭'},
+ tip:{t:'P',n:'변화구 때 티가 난다',e:{brk:-7},k:'brk',s:'상대가 변화구에 속지 않습니다',v:{back:'변화구 그립을 잡을 때마다 글러브가 살짝 벌어집니다.',side:'직구 때는 가슴 앞, 변화구 때는 배 앞. 손 위치가 다릅니다.',ask:'"이상하게 변화구만 던지면 다들 안 휘둘러요. 다 알고 있는 것처럼."'},r:'모든 구종을 같은 글러브 위치에서 던지기'},
+ step:{t:'P',n:'디딤발이 일찍 열린다',e:{cmd:-6},k:'cmd',s:'구석을 노린 공이 가운데로 몰립니다',v:{back:'디딤발이 매번 1루 쪽에 떨어집니다. 흙에 발자국이 두 줄입니다.',side:'골반이 먼저 열려 가슴이 일찍 타자를 봅니다. 공이 늘 높습니다.',ask:'"포수 미트를 보고 던지는데 공이 반대쪽으로 가요."'},r:'흙에 선을 긋고 그 위로 디디기'},
+ drop:{t:'B',n:'뒷어깨가 떨어진다',e:{con:-3,pow:-4},k:'pow',s:'높은 공에 번번이 힘없는 뜬공이 나옵니다',v:{back:'스윙을 시작하기도 전에 뒷어깨가 내려앉습니다. 배트가 아래에서 위로 퍼 올려집니다.',side:'배트 끝이 손보다 한참 아래에서 나옵니다. 높은 공의 밑을 스칩니다.',ask:'"띄우려고 하는 건 아닌데 자꾸 공 밑을 쳐요."'},r:'어깨를 수평으로 두고 위에서 내리치는 티 배팅'},
+ grip:{t:'B',n:'배트를 너무 꽉 쥔다',e:{con:-3,eye:-3},k:'con',s:'타구가 뻗지 않고 손이 울린다고 합니다',v:{back:'타석에 서면 팔뚝에 힘줄이 섭니다. 배트 끝이 가늘게 떨립니다.',side:'손목이 굳어 배트가 막대기처럼 한 덩어리로 돕니다. 헤드가 늦게 나옵니다.',ask:'"놓칠까 봐 세게 쥐는데, 맞으면 손바닥이 아파요."'},r:'새끼손가락 쪽만 쥐고 나머지는 얹어 두기'},
+ stride:{t:'B',n:'보폭이 너무 넓다',e:{eye:-5},k:'eye',s:'낮은 공과 높은 공을 구별하지 못합니다',v:{back:'발을 내디딜 때마다 머리가 한 뼘씩 내려갑니다.',side:'앞발이 타석 선에 닿을 만큼 나갑니다. 공이 오는 동안 눈높이가 계속 바뀝니다.',ask:'"스트라이크 존이 타석마다 달라 보여요."'},r:'두 발 사이에 배트를 놓고 그 안에서만 딛기'},
+ pull:{t:'B',n:'당겨 치기만 한다',e:{con:-4},k:'con',s:'타구가 전부 한쪽으로만 갑니다. 상대 수비가 미리 옮겨 서 있습니다',v:{back:'어떤 공이 와도 스윙 궤도가 똑같이 몸 앞을 가로지릅니다.',side:'바깥쪽 공도 맞는 자리가 늘 몸 앞입니다. 배트 끝에 걸립니다.',ask:'"밀어 치면 약해 보일까 봐요. 세게 치고 싶어요."'},r:'공을 몸 가까이 끌어들여 반대쪽으로 보내기'},
+ peek:{t:'B',n:'타구를 보느라 출발이 늦다',e:{spd:-5},k:'spd',s:'내야 땅볼에 늘 한 발 차로 아웃됩니다',v:{back:'치고 나서 두 걸음을 걷습니다. 고개는 타구를 따라갑니다.',side:'배트를 끝까지 들고 뜁니다. 첫 세 걸음이 서 있는 것과 같습니다.',ask:'"잡히나 안 잡히나 보고 뛰어요. 그게 버릇이 됐어요."'},r:'치는 순간 1루만 보고 뛰는 연습'},
+ hands:{t:'B',n:'손이 몸에서 멀다',e:{con:-3,pow:-3},k:'pow',s:'몸쪽 공에 배트가 먹힙니다',v:{back:'준비 자세에서 손이 어깨 밖으로 나가 있습니다.',side:'몸쪽 공에 팔이 펴진 채 나옵니다. 배트 손잡이 쪽에 맞습니다.',ask:'"몸쪽 공은 맞으면 손이 저려요. 그래서 더 멀리 서게 돼요."'},r:'겨드랑이에 수건을 끼우고 스윙하기'},
+ short:{t:'P',n:'팔 스윙이 짧다',e:{vel:-5},k:'vel',s:'힘껏 던지는데 구속이 나오지 않습니다',v:{back:'공을 쥔 손이 귀 옆에서 바로 나옵니다. 뒤로 뻗는 구간이 없습니다.',side:'상체만으로 던집니다. 하체가 다 돌기도 전에 공이 떠납니다.',ask:'"세게 던질수록 공이 더 안 가요."'},r:'원반을 던지듯 크게 뒤로 뻗는 원 그리기'},
+ fall:{t:'P',n:'던지고 옆으로 쓰러진다',e:{cmd:-4,ctl:-2},k:'cmd',s:'공이 바깥쪽으로만 빠집니다',v:{back:'던진 뒤 몸이 옆으로 넘어갑니다. 마지막에 타자를 보고 있지 않습니다.',side:'디딤발 무릎이 버티지 못하고 꺾입니다.',ask:'"던지고 나면 수비 자세가 안 돼요. 번트가 무서워요."'},r:'던진 뒤 한 발로 서서 셋까지 버티기'},
+ same:{t:'P',n:'던지는 박자가 늘 같다',e:{men:-3,cmd:-3},k:'men',s:'주자가 너무 쉽게 도루를 합니다',v:{back:'세트에서 정확히 둘을 세고 던집니다. 매번 같습니다.',side:'다리를 드는 높이도 빠르기도 한 가지뿐입니다.',ask:'"제 박자가 깨지면 제구가 안 돼서요. 그런데 주자가 다 뛰어요."'},r:'일부러 박자를 바꿔 가며 던지기'},
+ nib:{t:'P',n:'맞을까 봐 구석만 노린다',e:{ctl:-5},k:'ctl',s:'볼카운트가 늘 불리해집니다',v:{back:'포수가 가운데에 앉아도 공은 늘 선 바깥으로 갑니다.',side:'던지는 순간 팔이 움츠러듭니다. 끝까지 뻗지 못합니다.',ask:'"가운데에 넣으면 맞을 것 같아요. 지난번에 큰 걸 맞아서…"'},r:'초구는 무조건 한가운데, 맞아도 좋다는 약속'},
+ wrist:{t:'P',n:'손목이 일찍 눕는다',e:{brk:-5},k:'brk',s:'변화구가 밋밋하게 떨어집니다',v:{back:'공을 놓기 전에 손등이 하늘을 봅니다. 회전이 풀립니다.',side:'변화구를 던질 때만 팔이 느려집니다. 손목으로 비틀려고 합니다.',ask:'"휘게 하려고 손목을 꺾는데 오히려 안 휘어요."'},r:'직구와 같은 팔 빠르기로 손가락 끝만 바꾸기'},
+ pace:{t:'P',n:'초반에 다 쏟아붓는다',e:{sta:-6},k:'sta',s:'4회만 되면 공이 눈에 띄게 느려집니다',v:{back:'1회부터 어깨가 들썩일 만큼 숨이 찹니다.',side:'모든 공을 결정구처럼 던집니다. 힘을 뺀 공이 하나도 없습니다.',ask:'"처음부터 전력으로 안 던지면 불안해요."'},r:'열 개 중 일곱은 8할의 힘으로 던지는 불펜 투구'},
+ rush:{t:'P',n:'주자가 나가면 서두른다',e:{ctl:-4,men:-5},k:'men',s:'주자만 나가면 볼넷이 늘어납니다',v:{back:'세트 포지션에서 어깨가 올라가 있습니다. 숨을 참고 던집니다.',side:'주자가 없을 때보다 다리를 드는 시간이 절반입니다.',ask:'"1루에 누가 있으면 등 뒤가 뜨거워요."'},r:'세트에서 한 번 숨을 내쉬고 던지기'}};
+const HV=[['back','뒤에서 본다'],['side','옆에서 본다'],['ask','본인에게 묻는다']];
+const hb=(p,k)=>p.hab&&HAB[p.hab]?HAB[p.hab].e[k]||0:0;
+function habRoll(){if(!S.hb0){S.hb0=1;for(const p of S.pl)if(p.hab===undefined)p.hab=R()<.5?pick(Object.keys(HAB).filter(k=>HAB[k].t===(isP(p)?'P':'B'))):''}for(const p of S.pl)if(p.hab===undefined)p.hab=R()<.6?pick(Object.keys(HAB).filter(k=>HAB[k].t===(isP(p)?'P':'B'))):'';else if(!p.hab&&R()<.022)p.hab=pick(Object.keys(HAB).filter(k=>HAB[k].t===(isP(p)?'P':'B')))}
+// 이번 턴 수첩에 오르는 선수: 경기에 나서는 선수부터 둘
+function habList(){if(S.hbT===stNow())return(S.hbL||[]).map(i=>S.pl.find(p=>p.id===i)).filter(p=>p&&p.hab);habRoll();const on=new Set([...(S.lineup||[]).map(x=>x.id),...S.focus]),L=S.pl.filter(p=>p.hab&&!p.inj).sort((a,b)=>(on.has(b.id)?20:0)+ovr(b)-(on.has(a.id)?20:0)-ovr(a)+R()*16-8).slice(0,2);S.hbT=stNow();S.hbL=L.map(p=>p.id);S.hbD=0;return L}
+const habOpts=p=>{const T=HAB[p.hab].t;return shuf([p.hab,...shuf(Object.keys(HAB).filter(k=>HAB[k].t===T&&k!==p.hab)).slice(0,2)])};
+function habFix(p,k){const h=HAB[p.hab];S.stam=cl(S.stam-8,0,100);S.hbD=1;if(k===p.hab){const d=growth(p,h.k,3.2);p.fx={k:h.n,t:stNow(),a:p.cr.ab,h:p.cr.h,i:p.cr.ip,e:p.cr.er,s0:p.sc.ab?p.sc.h/p.sc.ab:null,r0:p.sc.ip?p.sc.er*27/p.sc.ip:null};p.hab='';bdUp(p,12);p.spt=(p.spt||0)+12;S.eye=(S.eye||0)+1;return{ok:1,t:`"어, 이거다!" 방금까지와 전혀 다른 소리가 났습니다. ${p.n}의 버릇이 사라졌습니다. ${STN[h.k]} ${d>.05?'+'+d.toFixed(1)+', ':''}숨어 있던 ${Object.entries(h.e).map(([q,v])=>`${STN[q]} ${-v}`).join(', ')} 회복`}}
+ p.cond=cl(p.cond-1,1,5);return{ok:0,t:`몇 번을 해 봐도 어색하기만 합니다. ${jj(p.n,'이','가')} 고개를 갸웃합니다. 진짜 원인은 다른 데 있는 것 같습니다. 컨디션 하락`}}
+// 고친 뒤 정말 나아졌는지 기록으로 돌려준다
+function habAfter(){const O=[];for(const p of S.pl)if(p.fx){const f=p.fx,ab=p.cr.ab-f.a,ip=p.cr.ip-f.i;if(!isP(p)&&ab>=8&&f.s0!=null){O.push({p,t:`교정 뒤 ${ab}타수 ${p.cr.h-f.h}안타, 타율 ${((p.cr.h-f.h)/ab).toFixed(3).slice(1)}. 고치기 전에는 ${f.s0.toFixed(3).slice(1)}이었습니다`})}else if(isP(p)&&ip>=18&&f.r0!=null)O.push({p,t:`교정 뒤 평균자책 ${((p.cr.er-f.e)*27/ip).toFixed(2)}. 고치기 전에는 ${f.r0.toFixed(2)}이었습니다`});if(stNow()-f.t>10)p.fx=null}return O}
+/* ---- 경기 구상: 상대를 읽고 공격 방침을 정한다 ---- */
+const PLN={wait:['기다리는 야구','볼을 골라 걸어 나갑니다. 제구가 흔들리는 투수에게 좋습니다.'],first:['초구부터 친다','첫 스트라이크를 놓치지 않습니다. 제구가 좋은 투수에게 좋습니다.'],fast:['직구만 노린다','변화구는 버리고 직구를 강하게 칩니다. 직구가 약한 투수에게 좋습니다.'],run:['발로 흔든다','도루와 주루를 늘립니다. 송구와 수비가 약한 팀에 좋습니다.']},PLN0='위의 단서를 읽고 고르세요. 상대의 약점과 맞으면 6회까지 타격이 좋아지고, 어긋나면 나빠집니다. 고르지 않아도 됩니다.';
+function planFit(m){const T=m.T[1-m.mi],p=T.pit,s=p.st,c=T.bat.find(b=>b.pos==='C'),fl=sum(T.bat.filter(b=>b.pos!=='DH').map(b=>b.p.st.fld??40))/8,ref=m.op.rating;return{wait:ref+6-s.ctl+(60-(s.sta||50))*.12,first:(s.ctl-ref)*.9+2,fast:(s.brk??s.cmd??ref)-s.vel+4,run:(ref-(c?.p.st.arm??ref))*.8+(ref-fl)*.6+2}}
+function planClues(m){const T=m.T[1-m.mi],p=T.pit,s=p.st,ref=m.op.rating,c=T.bat.find(b=>b.pos==='C'),f=planFit(m),W=[['wait',s.ctl<ref+2?`${jj(p.n,'은','는')} 볼 카운트가 불리해지면 한가운데로 넣습니다. 볼넷이 많은 투수입니다.`:`${p.n}의 제구는 흔들리는 날이 드뭅니다.`],['first',s.ctl>ref+4?`초구 스트라이크 비율이 유난히 높습니다. 빨리 끝내고 싶어 하는 투수입니다.`:`초구는 보통 유인구입니다. 급하게 덤비면 말려듭니다.`],['fast',(s.brk??s.cmd??ref)>s.vel?`결정구는 변화구입니다. 직구는 카운트를 잡을 때만 던집니다.`:`힘으로 누르는 투수입니다. 직구가 살아 있습니다.`],['run',(c?.p.st.arm??ref)<ref?`포수 ${c?.p.n||''}의 송구가 자주 빗나갑니다. 주자가 나가면 급해집니다.`:`포수의 어깨가 강합니다. 함부로 뛰면 잡힙니다.`]];W.sort((a,b)=>Math.abs(f[b[0]])-Math.abs(f[a[0]]));return W.slice(0,Math.min(4,(S.fac.data>=4||mk('sc')?4:S.fac.data>=1?3:2)+(capOn('fox')?1:0))).map(x=>x[1])}
+function planSet(m,k){const f=planFit(m),L=Object.keys(PLN).sort((a,b)=>f[b]-f[a]),r=L.indexOf(k);m.pln={k,r,v:[6,2.5,-1,-3][r]};return m.pln}
+const plE=(m,k)=>{const q=m.pln;if(!q||!m.off.me)return 0;const v=q.v*(m.inn<=6?1:.4);return q.k==='wait'?(k==='eye'?v*1.6:k==='con'?v*.4:0):q.k==='first'?(k==='con'?v*1.1:k==='pow'?v*.3:0):q.k==='fast'?(k==='pow'?v*.9:k==='con'?v*.6:0):(k==='spd'?v*2:k==='con'?v*.5:0)};
+function planRep(m){const q=m.pln;if(!q)return null;const s=m.T[m.mi].bat.map(b=>m.bs_.get(b.p.id)).filter(Boolean),S_=k=>sum(s.map(x=>x[k]||0)),f={wait:`볼넷 ${S_('bb')}개`,first:`안타 ${S_('h')}개`,fast:`장타와 홈런 ${S_('hr')}개, 삼진 ${S_('k')}개`,run:`도루 ${S_('sb')}개`}[q.k];return{ok:q.r===0,t:`${['구상이 맞아떨어졌습니다','나쁘지 않은 구상이었습니다','상대가 읽고 있었습니다','구상이 완전히 빗나갔습니다'][q.r]}. ${PLN[q.k][0]}, ${f}.${q.r>1?` 이 투수에게는 '${PLN[Object.keys(PLN).sort((a,b)=>planFit(m)[b]-planFit(m)[a])[0]][0]}'가 답이었습니다.`:''}`}}
+/* ---- 주장 ---- */
+// 주장의 유형은 그 선수의 성격이 정한다('흰공의 기적'처럼 주장의 성격이 팀의 색이 된다)
+const CAPT={fire:['불꽃 주장','지고 있어도 목소리가 가장 큽니다. 져도 사기가 덜 떨어집니다'],model:['솔선수범 주장','가장 먼저 나와 가장 늦게 갑니다. 모든 훈련 효과 +5%'],bro:['맏형 주장','후배들이 먼저 찾아옵니다. 1학년 훈련 효과 +12%, 유대가 25% 빨리 쌓임'],
+ cool:['참모 주장','훈련이 끝나면 한 명씩 몸 상태를 묻습니다. 매 턴 전원 피로 회복 +1.5'],shy:['묵묵한 주장','말 대신 등으로 보여 줍니다. 전원 지능이 25% 빨리 오르고 영상 분석·이미지 트레이닝·학업 효과 +10%'],gen:['천재 주장','옆에서 보는 것만으로 배웁니다. 훈련 대성공 확률 +5%p'],
+ brat:['싸움닭 주장','지고는 못 삽니다. 7회 이후 접전에서 타선의 컨택·장타 +3'],fox:['여우 주장','상대 더그아웃을 먼저 읽습니다. 경기 구상의 단서 +1, 도루 성공률 +3%p']};
+const capOn=t=>S.cap&&S.cap.t===t&&S.pl.some(p=>p.id===S.cap.id);
+// 주장 적합도: 유대와 멘탈이 바탕이고 성격이 더해진다. 외향(E)과 계획(J)은 앞에 서는 일이 편하다
+const capLd=p=>Math.round((p.bd||0)*.35+(p.st.men??40)*.5+(p.aca||50)*.1+(PERS[p.pers]?.ld||0)*2+(p.mb?.[0]==='E'?5:0)+(p.mb?.[3]==='J'?4:0));
+// 후보는 적합도 순으로 셋. 될 수 있으면 유형이 서로 다르게 뽑는다
+function capCand(){const A=S.pl.filter(p=>p.g===3).sort((a,b)=>capLd(b)-capLd(a)),L=[];for(const p of A)if(L.length<3&&!L.some(q=>q.pers===p.pers))L.push(p);for(const p of A)if(L.length<3&&!L.includes(p))L.push(p);return L.sort((a,b)=>capLd(b)-capLd(a))}
+function capEv(){if(S.cap&&S.cap.y===S.year&&S.pl.some(p=>p.id===S.cap.id))return null;const L=capCand();if(L.length<2)return null;return{t:'주장을 정하는 날',mgr:1,s:1,x:'새 시즌의 첫 미팅. 3학년들이 서로를 힐끗거립니다. 주장의 성격이 한 해 팀의 색을 정합니다. 표식 하나가 감독 손에 있습니다.',o:L.map(p=>{const k=PERS[p.pers].cp;return[`${p.n} ${pT(p)}, ${CAPT[k][0]}`,()=>{S.cap={id:p.id,t:k,y:S.year,n:p.n};bdUp(p,20);p.aw=cl(p.aw+15,0,100);return`${jj(p.n,'이','가')} 표식을 받아 들고 한참을 내려다봅니다. "맡겨 주십시오." ${CAPT[k][1]}`}]})}}
+/* ---- 청룡기 엔트리의 마지막 한 자리 ---- */
+function seatEv(){if(S.t!==11||S.flags.seat===S.year)return null;const on=new Set((S.lineup||[]).map(x=>x.id)),a=S.pl.filter(p=>p.g===3&&!on.has(p.id)).sort((x,y)=>ovr(x)-ovr(y))[0],b=S.pl.filter(p=>p.g===1&&!on.has(p.id)).sort((x,y)=>potO(y)-potO(x))[0];if(!a||!b)return null;S.flags.seat=S.year;return{t:'마지막 한 자리',p:a,q:b,s:1,x:`청룡기 엔트리에 한 자리가 남았습니다. 3년 동안 한 번도 이름이 불린 적 없는 ${a.n}, 그리고 앞날이 창창한 1학년 ${b.n}. 라커룸이 조용합니다.`,o:[
+ [`${a.n}의 이름을 부른다`,()=>{for(const p of S.pl)if(p.g===3)bdUp(p,18);S.boost=.05;a.aw=cl(a.aw+45,0,100);S.mor=cl(S.mor+10,0,100);return`"3번 타석… 아니, 이름이요? 제 이름이요?" ${jj(a.n,'은','는')} 모자로 얼굴을 가렸습니다. 3학년 전원 유대 상승, 사기 +10, 첫 경기 전력 상승, ${a.n} 각성 +45`}],
+ [`${b.n}의 이름을 부른다`,()=>{const k=keys(b).sort((x,y)=>b.cap[y]-b.st[y]-b.cap[x]+b.st[x]).slice(0,2),g=k.map(q=>`${STN[q]} +${growth(b,q,6).toFixed(1)}`).join(', ');bdUp(b,20);S.mor=cl(S.mor-5,0,100);addSt(a,'lazy',3);return`${jj(a.n,'이','가')} 먼저 ${b.n}의 어깨를 두드립니다. "내 몫까지 해라." 돌아선 등이 오래 보였습니다. ${b.n} ${g}. 사기 -5`}],
+ ['둘을 불러 놓고 솔직하게 의논한다',()=>{if(R()<.5){for(const p of[a,b])bdUp(p,25);b.aw=cl(b.aw+20,0,100);S.mor=cl(S.mor+6,0,100);return`${jj(a.n,'이','가')} 먼저 입을 열었습니다. "이 녀석이 가야 합니다. 대신 제가 배팅볼은 다 던지겠습니다." 두 선수의 유대 크게 상승, 사기 +6`}bdUp(a,10);S.mor=cl(S.mor-3,0,100);return'둘 다 "저는 괜찮습니다"라는 말만 되풀이했습니다. 괜찮지 않은 얼굴로. 결정은 역시 감독의 몫이었습니다. 사기 -3'}]]}}
+/* ---- 매니저: 무작위로 오고, 바로 앞 사람은 다시 오지 않는다 ---- */
+const mgrNext=(...no)=>{const L=MGR.map((_,i)=>i).filter(i=>!no.includes(i));return L[Math.floor(Math.random()*L.length)]};
+/* ---- 졸업 크레딧에 쓸 3년 기록 ---- */
+const yrOf=p=>[...(p.yr||[]),{g:p.g,s:p.sc}];
+/* ---- 동네: 단골이 될수록 후해지고, 졸업생이 일하면 더 좋아진다 ---- */
+const SHOP={
+ bun:{n:'방망이분식',j:'주방 막내',b:'사장',c:3,d:'전원 사기 +4, 유대 상승',w:'누구보다 빠른 발로 배달을 도맡습니다',f:k=>{S.mor=cl(S.mor+4*k,0,100);for(const p of S.pl)bdUp(p,3*k);return`떡볶이 스무 접시가 순식간에 사라졌습니다. 사기 +${Math.round(4*k)}, 전원 유대 상승`}},
+ clin:{n:'다나아 정형외과',j:'재활치료사 수습',b:'재활센터장',c:9,d:'부상 회복 2턴 단축, 나쁜 상태 치료',w:'다쳐 본 사람만 아는 마음으로 후배를 돌봅니다',f:k=>{const o=[];for(const p of S.pl){if(p.inj>0){p.inj=Math.max(0,p.inj-Math.round(2*k));o.push(p.n)}if(stOf(p).some(s=>STS[s.k].bad)){cureSt(p);o.push(p.n)}}for(const p of[...S.pl].sort((a,b)=>b.fat-a.fat).slice(0,4))p.fat=cl(p.fat-24*k,0,100);return`${o.length?`${jj([...new Set(o)].slice(0,4).join(', '),'이','가')} 한결 가벼운 얼굴로 나왔습니다. `:''}가장 지친 네 명의 피로 -${Math.round(24*k)}`}},
+ meat:{n:'홈런갈비',j:'불판 담당',b:'점장',c:18,d:'전원 사기 +10, 피로 -8',w:'불판 네 개를 한 손에 드는 힘을 알아봤습니다',f:k=>{S.mor=cl(S.mor+10*k,0,100);for(const p of S.pl)p.fat=cl(p.fat-8*k,0,100);return`마흔일곱 인분. 사장님이 계산기를 두 번 두드렸습니다. 사기 +${Math.round(10*k)}, 전원 피로 -${Math.round(8*k)}`}},
+ glove:{n:'글러브공방',j:'가죽 견습',b:'공방장',c:14,d:'집중 육성 선수 장비 손질, 주특기 상승',w:'글러브를 아끼던 손이 글러브를 짓는 손이 됩니다',f:k=>{const O=[];for(const p of S.pl.filter(p=>S.focus.includes(p.id))){const q=isP(p)?'ctl':p.st.fld>p.st.con?'fld':'con',d=growth(p,q,2.2*k);if(d>.05)O.push(`${p.n} ${STN[q]} +${d.toFixed(1)}`)}return`손에 맞게 끈을 다시 맸습니다. ${O.join(', ')||'이미 최고의 장비입니다'}`}},
+ bath:{n:'용궁탕',j:'보일러 담당',b:'주인',c:6,d:'전원 피로 -14',w:'궂은일도 끝까지 해내는 끈기를 높이 샀습니다',f:k=>{for(const p of S.pl)p.fat=cl(p.fat-14*k,0,100);S.stam=cl(S.stam+6*k,0,100);return`탕 안에서 누가 오래 버티나 시합이 벌어졌습니다. 전원 피로 -${Math.round(14*k)}, 감독 체력 +${Math.round(6*k)}`}},
+ cage:{n:'강속구 배팅장',j:'타격 도우미',b:'관장',c:10,d:'집중 육성 선수 타격과 구위 상승',w:'동네 꼬마들에게 스윙을 가르치는 재주가 있습니다',f:k=>{const O=[];for(const p of S.pl.filter(p=>S.focus.includes(p.id))){const q=isP(p)?'vel':p.st.pow>p.st.con?'pow':'con',d=growth(p,q,1.9*k);if(d>.05)O.push(`${p.n} ${STN[q]} +${d.toFixed(1)}`)}return`동전이 다 떨어질 때까지 쳤습니다. ${O.join(', ')||'기계가 먼저 지쳤습니다'}`}},
+ bake:{n:'첫차제과',j:'새벽 제빵사',b:'제빵실장',c:4,d:'매니저 신뢰와 감독 체력 회복',w:'매일 새벽을 열던 습관이 빵 냄새가 됩니다',f:k=>{S.mgr.bond=Math.min(100,S.mgr.bond+9*k);S.stam=cl(S.stam+12*k,0,100);return`${mgr().n}: "감독님도 하나 드세요. 갓 나온 거예요." 매니저 신뢰 상승, 감독 체력 +${Math.round(12*k)}`}},
+ bank:{n:'한마을은행',j:'신입 행원',b:'지점장',c:0,d:'반년에 한 번 야구부 후원금',w:'숫자를 틀리는 법이 없는 눈을 가졌습니다',f:k=>{const m=Math.round((30+S.fame*2.2)*k);S.money+=m;S.bkT=stNow()+18;return`지점장이 직접 도장을 찍었습니다. 후원금 +${won(m)}`}}};
+const shXp=k=>(S.sh=S.sh||{})[k]||0,shLv=k=>[3,8,16,28].filter(v=>shXp(k)>=v).length+1,shAl=k=>(S.alumni||[]).filter(a=>a.sh===k&&a.to==='취업'),shRk=a=>S.year-a.y>=4?SHOP[a.sh].b:S.year-a.y>=2?'매니저':SHOP[a.sh].j;
+const shMul=k=>(1+(shLv(k)-1)*.12)*(1+Math.min(3,shAl(k).length)*.12+(shAl(k).some(a=>S.year-a.y>=4)?.15:0)),shCost=k=>Math.round(SHOP[k].c*(shAl(k).length?.6:1)*(1-(shLv(k)-1)*.05));
+const shNo=k=>S.shT===stNow()?'이번 턴에는 이미 동네에 다녀왔습니다':k==='bank'&&(S.bkT||0)>stNow()?`${S.bkT-stNow()}턴 뒤에 다시 의논하기로 했습니다`:S.stam<5?'감독 체력이 5 필요합니다':S.money<shCost(k)?'운영비가 모자랍니다':'';
+function shGo(k){S.money-=shCost(k);S.stam=cl(S.stam-5,0,100);S.shT=stNow();const l=shLv(k),t=SHOP[k].f(shMul(k));S.sh[k]=shXp(k)+1;return t+(shLv(k)>l?`. ${['','','단골','오랜 단골','가족 같은 사이','동네의 자랑'][shLv(k)]}이 되었습니다`:'')}
+// 성격과 재능에 맞는 일터
+const SHJ={pow:'meat',fld:'glove',spd:'bun',eye:'bank',men:'clin',sta:'bath',con:'cage',arm:'cage',vel:'cage',ctl:'bake',cmd:'bank',brk:'bake'};
+const shJob=p=>{const k=SHJ[keys(p).sort((a,b)=>p.st[b]-p.st[a])[Math.floor(R()*2)]]||'bun';return{to:'취업',sh:k,team:`${SHOP[k].n} ${SHOP[k].j}`,d:`${SHOP[k].w}. 이 가게를 찾을 때마다 효과가 커지고 값이 내려감`}};

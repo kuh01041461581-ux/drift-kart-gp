@@ -1,0 +1,70 @@
+/* 6.8에서 새로 넣은 모양 */
+/* 첫 화면: '화면을 눌러 시작'이 떠 있는 동안에는 뒤의 단추와 글을 감춘다 */
+#title.tap8_ .tbox{visibility:hidden}
+/* 위쪽 막대: 그림만으로는 뜻을 알기 어려워 이름을 붙인다 */
+.gz .hl8_{font-size:12px;font-weight:600;opacity:.78;white-space:nowrap;margin-right:auto}
+.gz div>.hi_+.hl8_{margin-left:-1px}
+@media(max-width:999px){.gz:has(div:nth-child(4)) .hi_{display:none}}
+@media(min-width:1000px){.gz .hl8_{font-size:13px;margin-right:4px}}
+/* 시뮬레이션 판이 덮는 동안 해설 말풍선이 어둡게 비쳐 겹쳐 보이던 것 */
+#match .fld:has(#simv:not([hidden])) .cst_{visibility:hidden}
+/* 결과만 단추의 글이 오른쪽 끝에 닿던 것 */
+@media(max-width:420px){#match .opt{grid-template-columns:.95fr 2.25fr .95fr}#match .opt .end_{gap:3px;padding:3px 5px}#match .opt .end_ svg{width:15px;height:15px}#match .opt .spd_{grid-auto-flow:row;grid-template-columns:1fr 1fr 1.5fr}#match .opt .spd_ button{padding:0 3px;font-size:13.5px}}
+/* 경기 중 알림이 기록 목록을 가리던 것: 점수판 바로 아래에 띄운다 */
+body:has(#match:not([hidden])) #toast{bottom:auto;top:112px;transform:translate(-50%,-14px)}
+body:has(#match:not([hidden])) #toast.on{transform:translate(-50%,0)}
+/* 경기 전 화면: 작전 설명과 줄 간격 */
+.pld_{margin:8px 0 12px;font-size:14px;line-height:1.5;color:#c9d5f0;word-break:keep-all}
+.brd .vk_{margin-top:9px}
+.syb_ em{font-style:normal;font-size:12.5px;color:#aebce0;align-self:center}
+/* 경기 준비 화면 */
+#ld8_{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:28px 22px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;color:#fff;font-family:Pretendard,system-ui,sans-serif;background:linear-gradient(180deg,#071027d9 0,#0a1737b8 45%,#071027f2 100%),url(../img/t_night.jpg) 50% 40%/cover;transition:opacity .38s}
+#ld8_.off{opacity:0;pointer-events:none}
+#ld8_ p{margin:0}
+#ld8_ .lt8_{font:400 21px/1.3 "Do Hyeon",Pretendard,sans-serif;color:#ffd75a;text-align:center}
+#ld8_ .lm8_{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:min(100%,560px)}
+#ld8_ .lm8_ div{display:grid;justify-items:center;gap:8px;text-align:center}
+#ld8_ .lm8_ svg{width:min(26vw,112px);height:auto;filter:drop-shadow(0 8px 18px #0009)}
+#ld8_ .lm8_ b{font:400 21px/1.2 "Do Hyeon",Pretendard,sans-serif}
+#ld8_ .lm8_ strong{font:400 42px/1 "Black Han Sans","Do Hyeon",sans-serif;color:#fff;text-shadow:0 0 0 #000,0 3px 12px #000c}
+#ld8_ .ls8_{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,560px)}
+#ld8_ figure{margin:0;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#ffffff17;border:1px solid #ffffff2b}
+#ld8_ figure img{width:58px;height:58px;border-radius:12px;object-fit:cover;object-position:50% 12%;background:#dfe4ee;flex:none}
+#ld8_ figcaption{display:grid;gap:1px;min-width:0}
+#ld8_ figcaption small{font-size:11.5px;color:#b9c6e6}
+#ld8_ figcaption b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ld8_ figcaption span{font-size:12.5px;color:#d9e2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ld8_ .ll8_{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,560px)}
+#ld8_ ol{list-style:none;margin:0;padding:4px 0;border-radius:12px;background:#0a132999}
+#ld8_ li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;padding:2.5px 12px 2.5px 4px;font-size:14px;line-height:1.35;animation:ldl8_ .3s calc(var(--i)*.05s) both}
+#ld8_ li i{font:italic 700 15px/1 var(--num,Pretendard);color:#ffcf4a;text-align:center}
+#ld8_ li em{margin:0;font-size:12px;font-weight:600;color:#9fb1d8}
+@keyframes ldl8_{0%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:none}}
+@media(max-height:760px){#ld8_ .ll8_{display:none}}
+@media(prefers-reduced-motion:reduce){#ld8_ li{animation:none}}
+#ld8_ .lq8_{width:min(100%,560px);box-sizing:border-box;padding:11px 14px;border-radius:12px;background:#0a1329b3;font-size:14.5px;line-height:1.5;color:#e9eefb;word-break:keep-all}
+#ld8_ .lq8_ b{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:6px;background:#ffcf4a;color:#1a1400;font-size:12px}
+#ld8_ .lp8_{display:block;width:min(100%,560px);height:8px;border-radius:8px;background:#ffffff2b;overflow:hidden}
+#ld8_ .lp8_ u{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#ff5a4e,#ffcf4a);transition:width .35s}
+#ld8_ em{margin-top:-10px;font-style:normal;font-size:13px;color:#c7d3ee}
+@media(orientation:landscape) and (max-height:520px){#ld8_{gap:9px;padding:12px 40px}#ld8_ .lm8_ svg{width:64px}#ld8_ .lm8_ strong{font-size:30px}#ld8_ figure{padding:4px 8px}#ld8_ figure img{width:40px;height:40px}#ld8_ .lt8_{font-size:17px}#ld8_ .lq8_{padding:6px 12px;font-size:13px}#ld8_ em{margin-top:-4px}}
+/* 대회: 다음에 만날 팀과 우승 후보 */
+.cmo8_ h4{margin:14px 0 6px;font-size:15px;font-weight:700}
+.cm8_{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid #dfe4ee}
+.cm8_ span{display:grid;line-height:1.25}.cm8_ b{font-size:16px}.cm8_ small{font-size:12.5px;color:#5a6780}
+.cm8_ em{font-style:normal;font-weight:700;font-size:15px;color:#33415c}.cm8_ em i{font:italic 700 21px/1 var(--num);color:#12203c}
+/* 경기 결과: 콜드, 연장, 끝내기 꼬리표 */
+.rsl_ h2 .rtg8_{display:inline-block;margin-left:10px;padding:4px 10px 5px;border-radius:7px;background:#ffffff24;color:#fff;font:700 14px/1.1 Pretendard,system-ui,sans-serif;vertical-align:8px}
+@media(max-width:380px){#ld8_ figure{padding:7px 8px;gap:8px}#ld8_ figure img{width:44px;height:44px}}
+/* 내 사진으로 감독 만들기 */
+.cfs .myb_{display:grid;align-content:center;justify-items:center;min-height:96px}.cfs .myb_ svg{width:40px;height:40px;fill:none;stroke:#46536b;stroke-width:1.8;stroke-linejoin:round}
+.myf_{position:relative;width:min(100%,440px);aspect-ratio:1;margin:6px auto 0;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.myf_ canvas{display:block;width:100%;height:100%}
+.myf_ .mg_{position:absolute;left:21%;top:12%;width:58%;height:76%;border:2px dashed #ffffffb8;border-radius:50% 50% 46% 46%/56% 56% 44% 44%;pointer-events:none}
+.myf_ button{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;padding:0;min-height:0;border:2.5px solid #fff!important;border-radius:50%!important;background:#e03b46b0!important;box-shadow:0 0 0 1.5px #0008;pointer-events:none}
+.myf_ button b{position:absolute;left:50%;top:-24px;transform:translateX(-50%);padding:1px 7px;border-radius:6px;background:#0a1329d9;color:#fff;font-size:12px;white-space:nowrap;opacity:0}
+.myf_ button.on b{opacity:1}.myf_.mv_ button:not(.on){opacity:.45}
+.myz_{display:flex;align-items:center;gap:12px;width:min(100%,440px);margin:12px auto 4px;font-weight:700}.myz_ input{flex:1;height:32px;accent-color:#d92f3a}
+@media(min-width:1000px){.gz div{align-items:center!important}}
+/* 너비 1000~1330: 넷일 때 가운데 하나(체력)를 빼는 규칙이 로비에서 운영비를 지우던 것 */
+@media(min-width:1000px) and (max-width:1330px){.gz:not(:has(div:nth-child(4))) div:nth-child(3){display:flex!important}}
