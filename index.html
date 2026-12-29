@@ -536,9 +536,9 @@ body.touch .kkeys {
   <details class="hp" open><summary>기본 조작</summary><div class="keys kkeys">
    <span><b>↑</b><b>↓</b></span><span>가속 · 브레이크/후진</span>
    <span><b>←</b><b>→</b></span><span>방향 전환</span>
-   <span><b>Shift</b>+방향</span><span>코너 조금 앞에서 톡 눌러요. 손을 떼도 뒤가 끌리며 돌아요. 오래 누를수록 더 많이 돌고 느려져요</span>
+   <span><b>Shift</b>+방향</span><span>코너 조금 앞에서 톡 눌러요. 방향키를 누르고 있는 동안 코너를 따라 돌고, 떼면 바로 똑바로 서요. Shift를 오래 누를수록 더 깊게 돌고 느려져요</span>
    <span><b>↑</b> 떼고 누르기</span><span>드리프트 중이나 끝나는 순간 ↑를 뗐다 누르기 → 순간부스터. 끝나는 순간에 맞추면 퍼펙트</span>
-   <span><b>←</b><b>→</b> 드리프트 중</span><span>안쪽을 톡 치면 끌림이 더 이어지고, 반대쪽을 톡 치면 바로 잡혀요. 안쪽을 계속 누르면 옆으로 누워 느려져요</span>
+   <span><b>←</b><b>→</b> 드리프트 중</span><span>안쪽을 톡 · 톡 치면 끌림이 이어져요(톡톡이). 덜 돌고 더 빨리 서고 싶으면 반대쪽을 눌러요</span>
    <span>반대+<b>Shift</b></span><span>커팅(바로 끊기)</span>
    <span><b>Ctrl</b><b>Space</b></span><span>왼쪽 위 큰 칸에 있는 부스터나 아이템 사용</span>
    <span><b>Alt</b><b>Z</b></span><span>들고 있는 두 칸의 순서 바꾸기. 큰 칸이 먼저 써져요</span>
@@ -546,7 +546,7 @@ body.touch .kkeys {
   </div>
   <div class="keys tkeys">
    <span><b>◀ ▶</b></span><span>방향 전환. 누른 채 좌우로 밀어도 돼요. 위의 ‘방향 조작’에서 조이스틱으로 바꿀 수 있어요</span>
-   <span><b>드리프트</b></span><span>코너 조금 앞에서 방향과 함께 톡 눌러요. 손을 떼도 뒤가 끌리며 돌아요. 끌리는 동안 같은 방향을 톡 치면 더 이어지고, 반대 방향을 톡 치면 바로 잡혀요. 오래 누르면 더 많이 돌고 느려져요</span>
+   <span><b>드리프트</b></span><span>코너 조금 앞에서 방향과 함께 톡 눌러요. 방향을 누르고 있는 동안 코너를 따라 돌고, 가고 싶은 쪽이 보일 때 떼면 바로 똑바로 서요. 더 빨리 세우고 싶을 때만 반대 방향을 눌러요. 끌리는 동안 같은 방향을 톡 · 톡 치면 끌림이 이어져요(톡톡이)</span>
    <span><b>파란 화살표</b></span><span>드리프트 버튼에서 엄지를 왼쪽 파란 버튼으로 쓱 밀거나, 떼고 바로 탭 → 순간부스터. 끌리는 중에 누르면 뒤가 잡히면서 앞머리 방향으로 튀어 나가요 (가속은 자동)</span>
    <span><b>불꽃</b></span><span>큰 버튼에 보이는 부스터나 아이템 사용. 그 위 작은 버튼이 다음 차례이고, 누르면 순서가 바뀌어요. 주황은 내 부스터, 파랑은 팀부스터(더 길고 빨라요)</span>
    <span><b>아래 화살표</b></span><span>브레이크 · 후진</span>
@@ -17290,7 +17290,7 @@ window.__retry=function(){try{sessionStorage.setItem('dkgp-try','0')}catch(e){}l
 window.__fail=function(e){if(window.__ready||shown)return;var p=document.getElementById('loadT');if(!p)return;e=String(e);shown=true;p.style.cssText='white-space:normal';var gl=/WebGL|context|precision|초과/i.test(e);
  if(tries<2&&again(gl)){p.textContent='다시 시도하는 중…';return}
  p.style.cssText='white-space:normal;color:#ffd0b0;font-weight:700';gl=/WebGL|context|precision/i.test(e);
- p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,220)+' / 엔진 '+(v||'?')+' / 1.75)';
+ p.textContent=(gl?'휴대폰 그래픽을 켜지 못했어요. 켜져 있는 다른 앱을 닫거나 휴대폰을 다시 켠 뒤 눌러 주세요. ':'게임을 불러오지 못했어요. ')+(v&&v<80&&/Android/.test(navigator.userAgent)?'Play 스토어에서 "Android System WebView"와 "Chrome"도 업데이트해 주세요. ':'')+'(오류: '+e.slice(0,220)+' / 엔진 '+(v||'?')+' / 1.76)';
  var b=document.createElement('button');b.textContent='다시 시도';b.style.cssText='display:block;margin:12px auto 0;padding:12px 26px;border:0;border-radius:12px;background:#ff8a1f;color:#fff;font-weight:800;font-size:17px';b.onclick=window.__retry;p.appendChild(b)};
 // An error event alone never means that the game failed: browsers and apps run scripts of their own in the page.
 // The game failed only when its own script did not reach its last line, or when the start itself reports it.
@@ -30718,6 +30718,7 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
     return false;
   }, endDrift2 = function(k) {
     k.tkC = 0;
+    k.cgO = k.human && k.steer * k.dDir < -0.2 && !(k.cutT > 0) ? 1 : 0;
     const tn = k.taps || 0;
     k.drift = false;
     k.rel = 0;
@@ -30825,8 +30826,22 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
     let om, T3;
     if (!k.drift) {
       const v = Math.min(Math.abs(fwd), 99);
-      om = -st * (fwd < -0.5 ? -1 : 1) * TU.sa * (k.sg || 1) * v * Math.max(Math.exp(-v / 24.65), TU.sl * (1 - v / 98.6));
+      if (k.cgO && (dir !== -k.dDir || k.rel > TU.cr2)) k.cgO = 0;
+      if (dir && dir === k.stD) k.stT = (k.stT || 0) + dt;
+      else {
+        k.stD = dir;
+        k.stT = 0;
+      }
+      const ex = k.dT > 0.12 && !(k.cutT > 0) && !(k.ncR > 0) && !(k.flp > 0) ? 1 - sm01((k.rel - TU.sfA) / TU.sfB) : 0, sfK = (k.cgO ? sm01(k.rel / TU.cr2) : 1) * (1 - ex * (1 - TU.sf0) * (1 - sm01(k.stT / TU.sfT)));
+      om = -st * sfK * (fwd < -0.5 ? -1 : 1) * TU.sa * (k.sg || 1) * v * Math.max(Math.exp(-v / 24.65), TU.sl * (1 - v / 98.6));
       T3 = k.wst > 0 && k.scr > 0 ? 0.12 : k.cutT > 0 ? 0.05 : TU.yh;
+      if (k.rel < 0.7 && k.dT > 0.12 && !(k.cutT > 0) && !(k.ncR > 0) && !(k.flp > 0) && !k.cutH && k.cH != null) {
+        const on = -wrap(k.h - k.cH) * k.dDir, into = -slip * k.dDir;
+        if (on > 0 && into > 0) {
+          om += k.dDir * TU.gn * Math.min(Math.abs(k.vs || 0), 2.4) * sm01(on / TU.oc) * sm01(into / 0.14);
+          T3 = Math.min(T3, 0.07);
+        }
+      }
     } else {
       if (k.nc > 0) {
         om = k.dDir * TU.nr;
@@ -30838,16 +30853,16 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
         k.om -= k.dDir * hx2;
         if (k.qf != null) k.qf += hx2;
         if (hd || s > 0.2 && k.dT < TU.bu) {
-          q = s > 0.2 ? tc ? Math.min(Q, Math.max(te, tn) + TU.tq * (TU.ta - a)) : Q : s < -0.2 ? -TU.rc : tc ? tn : te;
+          q = s > 0.2 ? tc ? Math.min(Q, Math.max(te, tn) + TU.tq * ((k.dbl ? TU.sm : TU.ta) - a)) : Q : s < -0.2 ? -TU.rc : tc ? tn : te;
           T3 = s > 0.2 ? 1 / TU.hr : s < -0.2 ? TU.yk : TU.yo;
         } else {
-          const u = cl ? -1 : s, K = (k.upHeld ? 0 : -TU.ku) + (u > 0.2 ? Math.min((tc ? TU.kj : TU.ki) * kq, TU.tq * ((tc ? TU.tb : TU.sb2) - TU.sv * Math.max(0, spd / 58 - 1) - a)) : u < -0.2 ? -(tc ? TU.kc2 : TU.kc) - TU.kd * Math.max(0, a - 0.9) : -(tc ? TU.kn2 : TU.kn) - (tc ? TU.kf : TU.ke) * Math.max(0, a - 0.95)), wL = k.taps > 0 ? Math.min(k.offS, k.tapT || 0) : k.offS, wE = k.wE = k.xp > 0 ? 1 : Math.max(sm01((k.nu || 0) / TU.nu), sm01((wL - (k.taps > 0 ? TU.w3 : u > 0.2 ? TU.w2 : TU.w1)) / TU.wd1)), K2 = k.lz > 0 && !(k.xp > 0) && u > -0.2 ? Math.max(K, TU.lk * sm01((clamp((k.peak || 0) * 0.98, 0.55, TU.la) - a) / 0.12)) : K - TU.wr * wE, gq = u > 0.2 ? Rg * (1 - 0.55 * wE) - TU.gi * tn : u < -0.2 ? -(TU.rc + (Rg - TU.rc) * TU.rg) - TU.ga * tn : -(tc ? TU.gt2 : TU.gn) * tn;
+          const u = cl ? -1 : s, K = (k.upHeld ? 0 : -TU.ku) + (u > 0.2 ? Math.min((tc ? TU.kj : TU.ki) * kq, TU.tq * ((tc ? TU.tb : TU.sb2) - TU.sv * Math.max(0, spd / 58 - 1) - a)) : u < -0.2 ? -(tc ? TU.kc2 : TU.kc) - TU.kd * Math.max(0, a - 0.9) : -(tc ? TU.kn2 : TU.kn) - (tc ? TU.kf : TU.ke) * Math.max(0, a - 0.95)), wL = k.taps > 0 ? Math.min(k.offS, k.tapT || 0) : k.offS, ct = k.ctk = u < -0.2 ? (k.ctk || 0) + dt : 0, on = -wrap(k.h - (k.cH == null ? k.h : k.cH)) * k.dDir, oq = sm01(on / TU.oc), wS = k.taps > 0 ? k.taps > 1 ? TU.w3 : clamp(TU.w4 + TU.w5 * (k.tapL || 0), TU.w6, TU.w3) : Math.max(TU.w1, TU.w0 - k.dT + k.offS), wT = sm01((wL - wS) / (k.taps > 0 ? TU.wd3 : TU.wd1)), wE = k.wE = k.xp > 0 ? 1 : Math.max(sm01((k.nu || 0) / TU.nu), u > 0.2 ? Math.max(wT * TU.c2, sm01((wL - TU.w2) / TU.wd2)) : wT, sm01((ct - TU.c5) / TU.c6)), K2 = k.lz > 0 && !(k.xp > 0) && u > -0.2 ? Math.max(K, TU.lk * sm01((clamp((k.peak || 0) * 0.98, 0.55, TU.la) - a) / 0.12)) : K - TU.wr * wE, gq = u > 0.2 ? Rg * (1 - 0.55 * wE) - TU.gi * tn : u < -0.2 ? -Math.min(TU.rm, TU.rc + (Rg - TU.rc) * TU.rg + TU.ga * tn) * (TU.on0 + (1 - TU.on0) * oq) : -Math.min(TU.rn, (tc ? TU.gt2 : TU.gn) * tn) * oq;
           q = te + K2;
           if (k.xp > 0 && u > -0.2) q = Math.min(q, te * 0.55);
           q += (gq - q) * g;
           const y1 = tc && u > 0.2 && a > TU.yc ? TU.yd : tc && k.dT > 0.4 ? TU.yp : TU.yo, y4 = y1 + (TU.y2 - y1) * sm01((a - TU.bk + 0.1) / 0.15), yo = y4 + (TU.y3 - y4) * sm01((a - 1) / 0.45) * (1 - sm01((k.offS - 0.3) / 0.3));
-          T3 = u > 0.2 ? -k.om * k.dDir > q ? yo : TU.yi : u < -0.2 ? TU.yk : yo;
-          T3 += (TU.yg - T3) * g * (u ? 0 : 1);
+          T3 = u > 0.2 ? -k.om * k.dDir > q ? yo : TU.yi : u < -0.2 ? TU.yc1 : yo;
+          T3 += ((u < -0.2 ? TU.yc2 : TU.yg) - T3) * g * (u > 0.2 ? 0 : 1);
         }
         if (hd || s > 0.2 && k.dT < TU.bu) k.qf = -k.om * k.dDir;
         else {
@@ -30861,6 +30876,10 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
       }
       if (!hd && !(k.nc > 0)) {
         k.tapT += dt;
+        if (dir === k.dDir && k.taps > 0) {
+          k.tapL = (k.tapL || 0) + dt;
+          if (k.lz > 0 && k.taps === 1 && k.tapL < TU.lz) k.lz = Math.max(k.lz, TU.lz1);
+        }
         k.duty = (k.duty == null ? 0.5 : k.duty) + ((dir === k.dDir ? 1 : 0) - (k.duty == null ? 0.5 : k.duty)) * (1 - Math.exp(-dt / 0.3));
         if (k.ctC > 0) k.ctC -= dt;
         if (edge && dir === -k.dDir && -slip * k.dDir > 0.22 && !(k.ctC > 0)) {
@@ -30870,8 +30889,9 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
         }
         if (k.lz > 0) k.lz -= dt;
         if (edge && dir === k.dDir && !(k.xp > 0)) {
-          if (-slip * k.dDir > 0.26) k.lz = TU.lz;
+          if (-slip * k.dDir > 0.26) k.lz = k.taps > 0 ? TU.lz : TU.lz1;
           k.tapT = 0;
+          k.tapL = 0;
           k.taps = (k.taps || 0) + 1;
           if (k.taps >= 3) tech2(k, "톡톡이", k.taps);
         }
@@ -30884,14 +30904,14 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
     if (!tp) {
       k.gr = 0;
       k.esc = clamp((k.esc || 0) - dt * 1.5, 0, 1);
-      const up = inp.up && !inp.down, bk = k.tc ? TU.bp : TU.bk, qw = hd ? TU.qw : TU.gq2, nu = k.nu = hd || up ? 0 : (k.nu || 0) + dt, gA = (k.xp > 0 ? 1 : k.lz > 0 && !(nu > 0) ? 0 : Math.max(hd ? 0 : k.wE || 0, sm01(nu / TU.nu), k.taps > 0 && k.steer * k.dDir > -0.2 && (k.wE || 0) < 0.9 ? 0 : sm01((k.dT - (k.tc ? TU.qt : TU.q0)) / TU.q1) * (1 - sm01((a - bk + qw) / (2 * qw))))) * (k.ice > 0 ? 0.6 : 1), g = k.gp = hd ? gA : k.dT <= dt * 1.5 ? 0 : (k.gp || 0) + clamp(gA - (k.gp || 0), -dt / 0.09, dt / (k.xp > 0 || nu > 0 ? TU.xb1 : k.steer * k.dDir < -0.2 ? TU.gc : TU.gs)), xf = hd ? 0 : sm01((a - bk + TU.qw) / (2 * TU.qw)), ak = 1 + 0.25 * (k.kt.acc - 1), E0 = boosting ? DRG * maxS * maxS : up ? DRG * base * base * ak : 0, E = E0 > 0 ? E0 + (k.tc ? TU.xp : TU.xm) * ak * xf * (boosting ? TU.xb : 1) : 0, f = TU.f1 * (1 - g), rub = k.scr > 0 && Math.sin(k.h) * k.wnx + Math.cos(k.h) * k.wnz > 0 ? 0.04 : 1;
-      const xs = k.tc ? 1 + (TU.xt - 1) * xf : TU.xs, hb = k.tc ? (hd ? sm01((k.dT - TU.qs) / 0.25) * TU.gT : clamp(k.steer * k.dDir, 0, 1) * (1 - g) * sm01((k.dT - TU.qs) / 0.25) * TU.gH) * clamp(a / 0.8, 0, 1) / Math.max(v, 20) : 0, te = E * sa * xs / Math.max(v, 10) + hb, turn2 = (te + TU.ft * f * ca / Math.max(v, 10) + (hd && k.tc ? 0 : g * Math.min(TU.gG / Math.max(v, 20), TU.gk * a, k.steer * k.dDir < -0.2 ? TU.gRc : TU.gR))) * rub;
+      const up = inp.up && !inp.down, bk = k.tc ? TU.bp : TU.bk, qw = hd ? TU.qw : TU.gq2, nu = k.nu = hd || up ? 0 : (k.nu || 0) + dt, gA = (k.xp > 0 ? 1 : k.lz > 0 && !(nu > 0) ? 0 : Math.max(hd ? 0 : k.wE || 0, sm01(nu / TU.nu), k.taps > 0 && k.steer * k.dDir > -0.2 && (k.wE || 0) < 0.9 ? 0 : sm01((k.dT - (k.tc ? TU.qt : TU.q0)) / TU.q1) * (1 - sm01((a - bk + qw) / (2 * qw))))) * (k.ice > 0 ? 0.6 : 1), g = k.gp = hd ? gA : k.dT <= dt * 1.5 ? 0 : (k.gp || 0) + clamp(gA - (k.gp || 0), -dt / 0.09, dt / (k.xp > 0 || nu > 0 ? TU.xb1 : k.steer * k.dDir < -0.2 ? TU.gc : TU.gs * (1 + TU.gs2 * sm01((a - 0.6) / 0.4)))), xf = hd ? 0 : sm01((a - bk + TU.qw) / (2 * TU.qw)), ak = 1 + 0.25 * (k.kt.acc - 1), E0 = boosting ? DRG * maxS * maxS : up ? DRG * base * base * ak : 0, E = E0 > 0 ? E0 + (k.tc ? TU.xp : TU.xm) * ak * xf * (boosting ? TU.xb : 1) : 0, f = TU.f1 * (1 - g), rub = k.scr > 0 && Math.sin(k.h) * k.wnx + Math.cos(k.h) * k.wnz > 0 ? 0.04 : 1;
+      const xs = k.tc ? 1 + (TU.xt - 1) * xf : TU.xs, hb = k.tc ? (hd ? sm01((k.dT - TU.qs) / 0.25) * TU.gT : clamp(k.steer * k.dDir, 0, 1) * (1 - g) * sm01((k.dT - TU.qs) / 0.25) * TU.gH) * clamp(a / 0.8, 0, 1) / Math.max(v, 20) : 0, te = E * sa * xs / Math.max(v, 10) + hb, turn2 = (te + TU.ft * f * ca / Math.max(v, 10) + (hd && k.tc ? 0 : g * Math.min(TU.gk * a, (k.steer * k.dDir < -0.2 ? TU.gFc : TU.gF) / Math.max(v, 26)))) * rub;
       k.te = te * rub;
       k.hb = hb * rub;
       k.tn = turn2;
       let n2 = Math.max(0, a - turn2 * dt);
       if (n2 > TU.sm) n2 = Math.max(TU.sm, n2 - 9 * dt);
-      v = Math.max(0, v + (E * Math.cos(n2) - DRG * v * v - f * 0.84 * Math.pow(Math.sin(n2) / 0.84, TU.fe) - TU.gL * (k.xp > 0 ? 0.8 : 1 - (1 - TU.gl2) * (k.wE || 0)) * (TU.gv + (1 - TU.gv) * clamp((v / base - 1) * 4, 0, 1)) * g * Math.sin(n2)) * dt);
+      v = Math.max(0, v + (E * Math.cos(n2) - DRG * v * v - f * 0.84 * Math.pow(Math.sin(n2) / 0.84, TU.fe) - TU.gL * (k.xp > 0 ? 0.8 : (1 - (1 - TU.gl2) * (k.wE || 0)) * (k.taps > 1 ? TU.gt1 : 1)) * (TU.gv + (1 - TU.gv) * clamp((v / base - 1) * 4, 0, 1)) * g * Math.sin(n2)) * dt);
       if (inp.down && !boosting) v = Math.max(0, v - (15.8 + DRG * v * v) * dt);
       const p2 = k.h - Math.sign(b) * n2, w = wrap(p2 - h0) / Math.max(dt, 1e-4);
       k.vx = Math.sin(p2) * v;
@@ -30965,6 +30985,10 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
     }
     k.clock += dt;
     k.human = !!inp.human;
+    if (k.human) {
+      const q = k.cH == null ? 9 : wrap(k.h - k.cH);
+      k.cH = Math.abs(q) > 1.6 ? k.h : k.cH + q * (1 - Math.exp(-dt / 0.36));
+    }
     k.tc = inp.human && inp.auto && !TU.pc ? 1 : 0;
     k.upHeld = !!inp.up;
     if (inp.upEdge) {
@@ -31085,6 +31109,14 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
       if (!k.drift) k.cq = 0;
       else if (!inp.drift) {
         k.cq = 0;
+        k.cqW = TU.cqW;
+      }
+    }
+    if (k.cqW > 0) {
+      if (!k.drift || inp.drift) k.cqW = 0;
+      else if (dirS === k.dDir) k.cqW -= dt;
+      else {
+        k.cqW = 0;
         k.gauge = Math.min(100, k.gauge + 3);
         k.om *= 0.2;
         k.cutT = 0.16;
@@ -31110,6 +31142,8 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
       k.peak = Math.max(k.peak, Math.abs(slip));
       if (!inp.up || inp.auto) k.upOff = true;
       const into = -slip * k.dDir;
+      k.pkI = Math.max(k.pkI || 0, into);
+      const yg = inp.human && k.dT < TU.yT && k.pkI < 0.2;
       if (sEdge && dirS === -k.dDir) {
         k.cutT = 0.22;
         k.flp = 0.5;
@@ -31149,9 +31183,9 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
         k.upEdgeT = k.clock;
         endDrift2(k);
         k.ern = false;
-      } else if (!(k.nc > 0) && (k.dT > 0.1 && k.offS > 0.02 && !(k.rsT < 0.24) && (inp.human && k.taps > 1 && TU.tp ? k.tapT > 0.36 : into < (F.hold ? TU.ee : EXIT))) || spd < 9 || into < -0.05 && k.dT > 0.12 && !(k.rsT < 0.24)) {
+      } else if (!(k.nc > 0) && (k.dT > 0.1 && !yg && k.offS > 0.02 && !(k.rsT < 0.24) && (inp.human && k.taps > 1 && TU.tp ? k.tapT > 0.36 : into < (F.hold ? TU.ee : EXIT))) || spd < 9 || into < -0.05 && k.dT > 0.12 && !yg && !(k.rsT < 0.24)) {
         const drag = inp.human && !(k.ctC > 0) && k.steer * k.dDir < -0.5 && !(spd < 9);
-        if (inp.human && k.taps === 1 && k.tapT < 0.3 && dirS === k.dDir && into > -0.05 && fwd > base * 0.7) {
+        if (TU.co > 0 && inp.human && k.taps === 1 && k.tapT < 0.3 && dirS === k.dDir && into > -0.05 && fwd > base * 0.7) {
           k.taps = 2;
           k.rsT = 0;
           k.dT = 0.2;
@@ -31223,13 +31257,13 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
       k.loadT = 0;
       k.surge = 0;
       if (inp.human) {
-        k.gr = k.rA = k.hT = k.tn = k.te = k.qf = k.hb = k.hb0 = k.lt = k.gp = k.xp = k.wE = k.lz = k.nu = 0;
+        k.gr = k.rA = k.hT = k.tn = k.te = k.qf = k.hb = k.hb0 = k.lt = k.gp = k.xp = k.wE = k.lz = k.nu = k.pkI = 0;
         const hk = flick ? TU.hk * 1.9 : sf ? TU.hk * 1.5 : TU.hk;
         k.om = -dS * clamp(-k.om * dS, hk, hk * 1.4);
       } else {
         k.om = -dS * Math.min(Math.abs(k.om) * 0.45 + (flick ? 6.6 : sf ? 6.3 : 5.7) * F.kick, 9);
       }
-      k.cq = inp.human && inp.drift && !k.fl0 && k.dDir0 === -dS && k.ctE && (k.rel0 < 0.95 || k.ctA && k.ctW > 0) && k.clock - (k.sE2 || -9) < 0.12 ? Math.max(0.06, 0.24 - (k.clock - k.sE2)) : 0;
+      k.cq = inp.human && inp.drift && !k.fl0 && k.dDir0 === -dS && k.ctE && (k.rel0 < TU.cqR || k.ctA && k.ctW > 0) && k.clock - (k.sE2 || -9) < 0.12 ? Math.max(0.06, 0.24 - (k.clock - k.sE2)) : 0;
       if (k.cq) {
         k.om *= 0.62;
       }
@@ -31241,7 +31275,7 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
         beep2(flick ? 1500 : 1150, 0.05, 0.025, "sawtooth");
         buzz2(12);
       }
-    } else if (!k.drift && !k.air && inp.human && !inp.drift && dEdge && dirS === k.dDir && k.tkW > 0 && !(k.cutT > 0) && fwd > base * 0.7 && (k.tkN > 0 || slip * -k.dDir > TU.res || tapArm2(k))) {
+    } else if (!k.drift && !k.air && inp.human && !inp.drift && dEdge && dirS === k.dDir && k.tkW > 0 && k.rel < TU.co && !(k.cutT > 0) && fwd > base * 0.7 && (k.tkN > 0 || slip * -k.dDir > TU.res || tapArm2(k))) {
       k.rsS = [k.stk || 0, k.instOpen, k.combo];
       k.drift = true;
       k.rsT = 0;
@@ -31352,7 +31386,7 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
       slip = wrap(k.h - k.vAng);
       const rub = k.human && k.scr > 0 && Math.sin(k.h) * k.wnx + Math.cos(k.h) * k.wnz > 0;
       if (!k.air) {
-        const lm = k.human ? Math.min(xO ? TU.xm2 : 7, TU.gl * (k.cutT > 0 ? 1.5 : k.wst > 0 || (k.bmp || 0) > k.clock - 0.3 ? 0.65 : 1) / Math.max(spd, 20)) : 7;
+        const lm = k.human ? Math.min(xO ? TU.gF / Math.max(spd, 26) : 7, TU.gl * (k.cutT > 0 ? 1.5 : k.wst > 0 || (k.bmp || 0) > k.clock - 0.3 ? 0.65 : 1) / Math.max(spd, 20)) : 7;
         let vr = clamp(Math.sin(slip) * k.kg * (k.cutT > 0 ? 1.5 : 1) * (k.ice > 0 ? k.isPlayer ? 0.5 : 0.36 : 1), -lm, lm);
         if (k.human) {
           const T3 = vr * (k.vs || 0) < 0 ? 0.012 : xO ? TU.xt2 : TU.vt * clamp(1 - k.rel * 4, 0, 1);
@@ -34151,7 +34185,13 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
     E.querySelector(".ldN small").textContent = T3.field ? "혼자 연습" : (it ? "아이템 " : "스피드 ") + (tm ? "팀전" : "개인전") + " · " + (T3.fin ? "내리막 한 번" : T3.laps + "바퀴");
     E.querySelector(".ldN b").textContent = T3.name;
     const tp = LDT.filter((q) => !q[0] || q[0] === (it ? 2 : 1) || tm && q[0] === (it ? 5 : 4));
-    E.querySelector(".ldT span").textContent = pick(tp)[1];
+    let tn = 9;
+    try {
+      tn = +localStorage.getItem("dkgp-tip") || 0;
+      localStorage.setItem("dkgp-tip", Math.min(9, tn + 1));
+    } catch (e) {
+    }
+    E.querySelector(".ldT span").textContent = (tn < 3 ? tp[tn === 1 ? 2 : 0] : pick(tp))[1];
     {
       const c = $("#ldR"), W = c.width = Math.min(960, w), H = c.height = Math.round(W * h / w), g = c.getContext("2d"), X = W / 2, Y = H * 0.54, R = Math.hypot(W, H) * 0.5;
       for (let i = 0; i < 72; i++) {
@@ -34887,7 +34927,7 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
         const o = Math.max(0, Math.abs(vis) - mx * 0.45) / (mx * 0.55);
         camH += Math.sign(vis) * mx * 0.55 * o * (1 - Math.exp(-dt * 2.6 * o * o));
       }
-      const su = player.m.sus, rt = su && !wst ? clamp(-(su.c + su.b) * (0.98 + 0.24 * clamp((player.fwd - 60) / 16, 0, 1)), -0.31, 0.31) : 0, hh = Math.min(dt, 0.05), rw = Math.abs(rt) > Math.abs(camRoll) ? 8.5 : 4;
+      const su = player.m.sus, rt = su && !wst ? clamp(-(su.c + su.b) * (0.98 + 0.24 * clamp((player.fwd - 60) / 16, 0, 1)), -0.31, 0.31) : 0, hh = Math.min(dt, 0.05), rw = Math.abs(rt) > Math.abs(camRoll) ? 8.5 : 5.2;
       camRV += (-rw * rw * (camRoll - rt) - 1.9 * rw * camRV) * hh;
       camRoll += camRV * hh;
       const sl = wst ? 0 : dr ? 0 : clamp(player.sw || 0, -1, 1) * TU.side * clamp(player.fwd / 40, 0, 1);
@@ -35572,7 +35612,7 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
   }
   TRACKS.yard = { name: "톡톡이 연습장", sub: "벽 없이 뻥 뚫린 운동장. 혼자 마음껏 미끄러져 보세요", theme: "yard", laps: 1, half: 12, len: 0, pts: [], field: { a: 200, r: 240, z0: 63, ring: 63, dots: 130, s: [-318, 63] } };
   const KS = window.KSX || 0.45;
-  const TU = window.TPX || (window.TPX = { kick: 0.69, turn: 0.83, wd: 1.45, w: 6, wr: 8, rr: 8, ff: 0.34, mx: 3, keep: 0.72, kp: 0.42, tot: 1.18, bi: 2.1, bo: 1.25, bz: 0.7, rel: 9, tk: 0.9, side: 0, k0: 0.06, k1: 0.26, res: 0.09, et: 3.4, ld: 0.28, lq: 0.26, l0: 0.35, lw: 0.6, lt: 0.4, by: 0.2, bm: 0.12, d0: 0.3, d1: 0.05, d2: 0.42, da: 0.34, db: 0.12, ee: 0.1, bf: 0.985, th: 99, nd: 99, dz: 0.16, d3: 0.6, hw: 4.1879, hr: 5.0079, hk: 7e-4, h1: 0.55, hm: 1.38, hf: 0.4, hc: 9, ib: 0.85, ct: 0.36, cr: 0.36, cg: 0.36, cu: 0.02, cw: 0.06, cb: 0, kr: 28, iw: 12, g1: 0.06, g2: 0.12, g3: 0.5, c0: 1.2, c1: 13, kg0: 10, fu: 60, wn: 2.2, gl: 260, g4: 0.5, kg1: 20, al: 0.7, yk: 0.2943, yo: 0.7528, yg: 0.06, rc: 0.637, vt: 0.045, be: 0.6, nr: 5, nt: 0.07, tg: 0.45, sm: 1.4835, mt: 0.09, wq: 1, wk: 0.017, wb: 2, wf: 0.03, rb: 3, fs: 28, fv: 1.25, xe: 50, xl: 0.12, xc: 1.09, cd0: 11.95, cd1: 11.65, cd2: 0.6, ch0: 7.45, ch1: 1.3, ch2: 2.8, hz0: 0.262, hz1: 0.276, cv: 0.36, cz: 0.45, f0: 0.634, fp: 0.45, fx: 0.86, ck: 3.4, zv: 56, zo: 1.5, zi: 1.3, hq: 0.85, hv: 0.1, he: 0.4, h6: 0.72, yt: 0.25, gt: 0.38, bl: 0.8, bc: 0.15, bd: 0.12, bk: 0.8784, xl2: 42, c4: 0.4, c5: 0.6, zw: 36, hl: 1, hu: 1, rg: 0.5, ga: 0.8757, q0: 0.5068, q1: 0.0329, qw: 0.0289, xm: 24.5617, f1: 11.2953, ft: 0, gG: 177.612, gk: 14.757, gL: 82.7446, gK: 52, cc: 1, sa: 0.1745, yh: 0.1, sk: 4.2, sb: 1.06, sh: 0.5, pc: 0, gq: 1, gn: 0.1, gi: 0.05, gt2: 0.1, qt: 0.5068, qh: 1, gT: 0, e0: 0.316, e1: 0.13, yn: 0.08, r1: 1.75, hi: 1.15, ht: 1.5, yi: 0.0562, lc: 1.07, lz: 0.1, tq: 6, ta: 1.4835, tp: 0, yq: 0.0438, mn: 2.4, sl: 0, bu: 0.1949, sb2: 1.0277, kf: 1.8423, xp: 24.5617, bp: 0.8784, yp: 0.7528, ku: 1.8777, sv: 0.3059, fe: 1.4314, y2: 0.2151, y3: 1.0709, xb: 1.7557, gv: 0.2647, xs: 1.1198, xt: 1.1198, ki: 0.5317, kj: 0.5317, kn: 0.281, kc: 0.1078, kd: 7.8144, ke: 1.8423, tb: 1.0277, kn2: 0.281, kc2: 0.1078, yc: 0.98, yd: 0.0562, qs: 0.3, gH: 0, wr: 0.12, w1: 0.36, w2: 0.62, w3: 0.5, nu: 0.3, gc: 0.1, wd1: 0.6, lz: 0.5, lk: 1.5, la: 0.92, gl2: 0.55, gs: 0.3, gq2: 0.13, gR: 1.75, gRc: 2.7, xb1: 0.2, xi: 0.72, xk: 5.5, xm2: 2, xt2: 0.1, br: 0.2 });
+  const TU = window.TPX || (window.TPX = { kick: 0.69, turn: 0.83, wd: 1.45, w: 6, wr: 8, rr: 8, ff: 0.34, mx: 3, keep: 0.72, kp: 0.42, tot: 1.18, bi: 2.1, bo: 1.25, bz: 0.7, rel: 9, tk: 0.9, side: 0, k0: 0.06, k1: 0.26, res: 0.09, et: 3.4, ld: 0.28, lq: 0.26, l0: 0.35, lw: 0.6, lt: 0.4, by: 0.2, bm: 0.12, d0: 0.3, d1: 0.05, d2: 0.42, da: 0.34, db: 0.12, ee: 0.1, bf: 0.985, th: 99, nd: 99, dz: 0.16, d3: 0.6, hw: 4.1879, hr: 5.0079, hk: 7e-4, h1: 0.55, hm: 1.38, hf: 0.4, hc: 9, ib: 0.85, ct: 0.36, cr: 0.36, cg: 0.36, cu: 0.02, cw: 0.06, cb: 0, kr: 28, iw: 12, g1: 0.06, g2: 0.12, g3: 0.5, c0: 1.2, c1: 13, kg0: 10, fu: 60, wn: 2.2, gl: 260, g4: 0.5, kg1: 20, al: 0.7, yk: 0.2943, yo: 0.7528, yg: 0.06, rc: 0.637, vt: 0.045, be: 0.6, nr: 5, nt: 0.07, tg: 0.45, sm: 1.4835, mt: 0.09, wq: 1, wk: 0.017, wb: 2, wf: 0.03, rb: 3, fs: 28, fv: 1.25, xe: 50, xl: 0.12, xc: 1.09, cd0: 11.95, cd1: 11.65, cd2: 0.6, ch0: 7.45, ch1: 1.3, ch2: 2.8, hz0: 0.262, hz1: 0.276, cv: 0.36, cz: 0.45, f0: 0.634, fp: 0.45, fx: 0.86, ck: 3.4, zv: 56, zo: 1.5, zi: 1.3, hq: 0.85, hv: 0.1, he: 0.4, h6: 0.72, yt: 0.25, gt: 0.38, bl: 0.8, bc: 0.15, bd: 0.12, bk: 0.8784, xl2: 42, c4: 0.4, c5: 0.6, zw: 36, hl: 1, hu: 1, rg: 0.5, ga: 0.8757, q0: 0.46, q1: 0.0329, qw: 0.0289, xm: 24.5617, f1: 11.2953, ft: 0, gG: 177.612, gk: 14.757, gL: 82.7446, gK: 64, cc: 1, sa: 0.1745, yh: 0.1, sk: 4.2, sb: 1.06, sh: 0.5, pc: 0, gq: 1, gn: 0.62, gi: 0.05, gt2: 0.62, qt: 0.46, qh: 1, gT: 25, e0: 0.316, e1: 0.13, yn: 0.08, r1: 1.75, hi: 1.15, ht: 1.5, yi: 0.0562, lc: 1.07, lz: 0.1, tq: 6, ta: 0.95, tp: 0, yq: 0.0438, mn: 2.4, sl: 0, bu: 0.1949, sb2: 1.0277, kf: 1.8423, xp: 24.5617, bp: 0.8784, yp: 0.7528, ku: 1.8777, sv: 0.3059, fe: 1.4314, y2: 0.2151, y3: 1.0709, xb: 1.7557, gv: 0.2647, xs: 1.1198, xt: 1.1198, ki: 0.5317, kj: 0.5317, kn: 0.281, kc: 0.1078, kd: 7.8144, ke: 1.8423, tb: 1.0277, kn2: 0.281, kc2: 0.1078, yc: 0.98, yd: 0.0562, qs: 0.05, gH: 8, wr: 0.12, w0: 0.54, w1: 0.24, w2: 2.2, wd2: 0.3, c2: 0, w3: 0.56, w4: 0.12, w5: 1.6, w6: 0.26, wd3: 0.22, nu: 0.22, gc: 0.07, wd1: 0.2, c5: 0.05, c6: 0.13, oc: 0.32, on0: 0.3, rm: 2, yc1: 0.16, yc2: 0.07, gF: 85, gFc: 90, cr2: 0.35, gt1: 0.35, co: 0, yT: 0.36, cqW: 0.15, cqR: 0.5, sf0: 0.35, sfT: 0.45, sfA: 0.9, sfB: 0.5, lz1: 0.16, rn: 1.35, lz: 0.5, lk: 1.5, la: 0.92, gl2: 0.55, gs: 0.09, gs2: 0.6, gq2: 0.13, gR: 1.75, gRc: 2.7, xb1: 0.2, xi: 0.72, xk: 8, xm2: 2, xt2: 0.1, br: 0.2 });
   const SW = { in: 0.5, bite: 4.8, wind: 1, back: 9, off: 10, gain: 1.09 };
   const FEELP = { hold: 1, grip: 1.2, lag: 0.22, get kick() {
     return TU.kick;
@@ -36444,10 +36484,10 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
   const FREF = { tt: ["톡톡이", 225, 0.12, "59°", "3.6초", 169, 169, "—"], tap: ["살짝 톡", 198, 0.09, "29°", "0.6~0.75초", 197, 197, "10%"], one: ["톡 치고 손 떼기", 160, 0.15, "—", "1.1~1.25초", 164, 173, "—"], two: ["톡+톡", 206, 0.15, "—", "1.75~1.93초", 198, 203, "65%"], fst: ["빠를 때 톡+톡", 229, 0.15, "—", "1.65~1.9초", 191, 194, "—"], big: ["크게 꺾기", 201, 0.72, "85°", "1.3초", 131, 138, "52%"] };
   const FDEMO = [
     ["톡톡이", 206, "0:U .1:UL .34:SUL .58:U 1.16:UL 1.46:U 1.94:UL 2.24:U 2.74:UL 3.0:U 3.44:UL 3.74:U 4.1:UL 4.34:U 4.82:UL 5.12:U 5.5:UL 5.8:U"],
-    ["연타", 206, "0:U .1:ULR .2:SR .3:SUR .4:UR .5:UL 1.3:ULR 1.4:SR 1.5:SUR 1.65:UR 1.8:UL 2.6:UR 2.7:SR 2.85:SUR 2.95:UR 3.1:UL 3.9:ULR 4:SR 4.1:SUR 4.3:UR 4.4:UL 5.2:U"],
+    ["연타", 206, "0:U .1:URL .2:SL .3:SUL .4:UL .5:UR 1.3:URL 1.4:SL 1.5:SUL 1.65:UL 1.8:UR 2.6:UL 2.7:SL 2.85:SUL 2.95:UL 3.1:UR 3.9:URL 4:SL 4.1:SUL 4.3:UL 4.4:UR 5.2:U"],
     ["커팅", 206, "0:U .1:UL .42:SUL .6:UL .7:U .95:UR 1.51:SUR 1.65:UR 1.72:U 1.86:UL 2.21:SUL 2.42:UL 2.6:U 2.7:UR 3.2:SUR 3.4:UR 3.54:U"],
     ["뉴커팅", 206, "0:U .1:UL .3:SUL .6:SULR .9:UR 1.2:SUR 1.5:SULR 1.72:U 2.5:UL 2.7:SUL 3.0:SULR 3.3:ULR 3.5:U"],
-    ["톡톡이 225", 225, "0:U .42:UR .5:SUR .62:UR .74:U 1:UL 1.1:U 1.63:UR 1.85:U 2.36:UR 2.58:U 3.16:UR 3.3:U 3.8:- 4.22:U", "tt", 218.5],
+    ["톡톡이 225", 225, "0:U .42:UR .5:SUR .62:UR .74:U 1:UL 1.1:U 1.3:UR 1.52:U 2.03:UR 2.25:U 2.76:UR 2.98:U 3.56:UR 3.7:U 4.2:- 4.62:U", "tt", 218.5],
     ["톡+톡 206", 206, "0:UL .15:SUL .3:UL .42:U 1.02:UL 1.24:U", "two", 218.5],
     ["톡+톡 229", 229, "0:UL .15:SUL .3:UL .42:U 1.02:UL 1.24:U", "fst", 218.5],
     ["톡 치고 손 떼기 160", 160, "0:UL .15:SUL .3:UL .42:U", "one", 218.5],
@@ -36573,9 +36613,9 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
   });
   {
     const pad = $("#steer"), halves = pad.querySelectorAll("div");
-    let pid = null;
-    const set = (x) => {
-      const r = pad.getBoundingClientRect(), d = x < r.left + r.width / 2 ? -1 : 1;
+    let pid = null, side = 0;
+    const set = (x, go) => {
+      const r = pad.getBoundingClientRect(), m = r.left + r.width / 2, q = Math.max(14, r.width * 0.09), d = side = go || !side ? x < m ? -1 : 1 : side < 0 ? x > m + q ? 1 : -1 : x < m - q ? -1 : 1;
       keys.left = d < 0;
       keys.right = d > 0;
       halves[0].classList.toggle("on", d < 0);
@@ -36583,6 +36623,7 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
     };
     const clr = () => {
       pid = null;
+      side = 0;
       keys.left = keys.right = false;
       halves.forEach((h) => h.classList.remove("on"));
     };
@@ -36593,7 +36634,7 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
         pad.setPointerCapture(pid);
       } catch (_) {
       }
-      set(e.clientX);
+      set(e.clientX, 1);
     });
     pad.addEventListener("pointermove", (e) => {
       if (e.pointerId === pid) set(e.clientX);
@@ -37287,7 +37328,7 @@ quT+KZ/v4rhNfL4GPZNLGX9Gj5Vx+kyljD+2s79SKeOPpIw/Pv4UxxkdLzL+SMr44/FzD+veA9jpG7Db
     if (RM.on) rmLay2();
   });
   let rbN = 0;
-  const LD = { on: false, t0: 0, ok: 0, n: 0 }, LDT = [[0, "코너 조금 앞에서 방향과 드리프트를 함께 톡 누르면, 손을 떼도 뒤가 끌리며 돌아요"], [0, "끌리는 동안 같은 방향을 톡톡 치면 끌림이 이어지고 게이지도 더 차요"], [0, "너무 많이 돌았다면 반대 방향을 짧게 톡 쳐 보세요. 바로 잡혀요"], [0, "앞 카트 바로 뒤에 1초쯤 붙어 달리면 바람을 타고 튀어 나가요"], [0, "지름길 표지판이 보이면 과감하게 들어가 보세요"], [0, "바닥에 빛나는 화살표를 밟으면 잠깐 아주 빨라져요"], [0, "벽이나 길에 막혔을 때는 R을 누르면 바로 도로 가운데로 돌아와요"], [1, "게이지를 가득 채우면 부스터가 하나 생겨요. 두 개까지 들고 있을 수 있어요"], [1, "드리프트가 끝나는 순간에 맞춰 순간부스터를 쓰면 더 세게 나가요"], [1, "부스터를 쓰는 중에 반대쪽으로 드리프트를 이으면 게이지가 크게 차요"], [2, "미사일은 앞 카트에 조준이 빨갛게 맞은 뒤에 쏘세요"], [2, "물방울에 갇히면 좌우를 번갈아 눌러 보세요. 빨리 빠져나와요"], [2, "아이템은 두 개까지 들 수 있고, 순서를 바꿔 먼저 쓸 수도 있어요"], [2, "상자마다 잘 나오는 아이템이 달라요. 맵을 고를 때 확인해 보세요"], [4, "팀전에서는 드리프트로 팀 게이지를 함께 채워요. 가득 차면 더 센 파란 부스터가 돼요"], [4, "팀전은 순위 점수를 팀끼리 더해요. 뒤처진 친구도 끝까지 달려 주세요"], [5, "아이템 팀전은 1등으로 들어온 사람의 팀이 이겨요. 앞선 친구를 지켜 주세요"], [5, "같은 팀에게는 내 아이템이 맞지 않아요. 마음껏 쓰세요"]];
+  const LD = { on: false, t0: 0, ok: 0, n: 0 }, LDT = [[0, "방향과 드리프트를 함께 톡! 방향은 누르고 있는 동안 계속 돌고, 떼면 바로 똑바로 서요"], [0, "끌리는 동안 같은 방향을 톡톡 치면 끌림이 이어지고 게이지도 더 차요"], [0, "너무 많이 돌 것 같으면 반대 방향을 누르세요. 덜 돌고 더 빨리 서요"], [0, "앞 카트 바로 뒤에 1초쯤 붙어 달리면 바람을 타고 튀어 나가요"], [0, "지름길 표지판이 보이면 과감하게 들어가 보세요"], [0, "바닥에 빛나는 화살표를 밟으면 잠깐 아주 빨라져요"], [0, "벽이나 길에 막혔을 때는 R을 누르면 바로 도로 가운데로 돌아와요"], [1, "게이지를 가득 채우면 부스터가 하나 생겨요. 두 개까지 들고 있을 수 있어요"], [1, "드리프트가 끝나는 순간에 맞춰 순간부스터를 쓰면 더 세게 나가요"], [1, "부스터를 쓰는 중에 반대쪽으로 드리프트를 이으면 게이지가 크게 차요"], [2, "미사일은 앞 카트에 조준이 빨갛게 맞은 뒤에 쏘세요"], [2, "물방울에 갇히면 좌우를 번갈아 눌러 보세요. 빨리 빠져나와요"], [2, "아이템은 두 개까지 들 수 있고, 순서를 바꿔 먼저 쓸 수도 있어요"], [2, "상자마다 잘 나오는 아이템이 달라요. 맵을 고를 때 확인해 보세요"], [4, "팀전에서는 드리프트로 팀 게이지를 함께 채워요. 가득 차면 더 센 파란 부스터가 돼요"], [4, "팀전은 순위 점수를 팀끼리 더해요. 뒤처진 친구도 끝까지 달려 주세요"], [5, "아이템 팀전은 1등으로 들어온 사람의 팀이 이겨요. 앞선 친구를 지켜 주세요"], [5, "같은 팀에게는 내 아이템이 맞지 않아요. 마음껏 쓰세요"]];
   {
     const l = document.querySelector(".logo").cloneNode(true);
     l.setAttribute("class", "ldL");
