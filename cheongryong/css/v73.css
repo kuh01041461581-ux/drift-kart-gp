@@ -1,0 +1,52 @@
+/* 7.1 한눈 명단: 주전을 위에, 벤치를 아래에 모두 펼친다. 두 선수를 차례로 누르면 바로 바뀐다 */
+.l7_{margin:6px 0 10px;border:1.5px solid var(--k-ink,#16213a);border-radius:6px;overflow:hidden;background:#fbfcfb;color:#16213a}
+.h7_,.r7_{display:grid;grid-template-columns:18px 32px 36px minmax(0,1fr) repeat(4,27px) 30px;gap:4px;align-items:center;padding:0 7px;box-sizing:border-box}
+.h7_{min-height:31px;background:#16213a;color:#c9d5ec;font:500 12px/1.1 var(--k-f,sans-serif);letter-spacing:-.04em;text-align:center}
+.h7_ b{grid-column:1/5;text-align:left;font-size:14px;font-weight:700;letter-spacing:0;color:#fff}.h7_ small{margin-left:3px;font-size:12px;font-weight:500;color:#c9d5ec}
+.r7_{position:relative;width:100%;min-height:52px;border:0;border-top:1px solid #dbe6e1;border-radius:0;background:#fbfcfb;color:inherit;text-align:center;font-family:var(--k-f,sans-serif);touch-action:pan-y;cursor:pointer}
+.r7_.bn7{background:#eef3f8}.r7_:focus-visible{outline:3px solid #2c6bd1;outline-offset:-3px}
+.r7_ img{width:36px;height:36px;border-radius:7px;object-fit:cover;object-position:50% 12%;background:#dfe5f0}
+.r7_>s{text-decoration:none;font:800 17px/1 var(--k-n,sans-serif)}
+.r7_>span{min-width:0;text-align:left}
+.r7_ span b{display:block;font-size:15px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r7_ span small{display:block;font-size:12px;line-height:1.3;color:#46546b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
+.r7_ span small em{font-style:normal;font-weight:700;color:#b3261b}
+.r7_>u,.r7_>u u{text-decoration:none;font-weight:800;font-size:15px}
+.r7_>strong{font:800 19px/1 var(--k-n,sans-serif)}
+.r7_>q{position:absolute;left:0;right:0;bottom:0;height:3px;background:#dbe2ec;quotes:none}
+.r7_>q i{display:block;height:100%;background:#2f9e62}.r7_>q i.m{background:#e0a020}.r7_>q i.t{background:#d0392e}
+.r7_.sel{background:#ffe08a;box-shadow:inset 5px 0 0 #16213a}
+.r7_.tg{box-shadow:inset 5px 0 0 #7fa8e6}
+.r7_.tg:hover{background:#fff6dc}
+.r7_.off{opacity:.62}
+.h7_.m_pit,.r7_.m_pit{grid-template-columns:44px 36px minmax(0,1fr) repeat(4,27px) 30px}
+.h7_.m_pit b{grid-column:1/4}
+.r7_ .sqp_{box-sizing:border-box;min-width:0;width:100%;padding:3px 0;letter-spacing:-.04em}
+.r7_ .sqp_[class*=r_r]{background:#16264a}.r7_ .sqp_.r_cl{background:#c5251c}.r7_ .sqp_.r_su{background:#ffcb45;color:#3a2700}.r7_ .sqp_.r_n{background:#d9e0ea;color:#46536b}
+.r7_.em{grid-template-columns:44px minmax(0,1fr);color:#5a6680;background:repeating-linear-gradient(135deg,#f6f8fa 0 7px,#eef2f6 7px 14px)}
+.r7_.em b{font-weight:600}
+.b7_{position:sticky;top:calc(var(--bh7,0px) + 2px);z-index:7;display:flex;gap:8px;align-items:center;min-height:50px;margin:6px 0;padding:6px 8px;box-sizing:border-box;border:1.5px solid #b4c8bf;border-radius:6px;background:#f0f5f2;color:#16213a;font-family:var(--k-f,sans-serif)}
+.b7_.on{border-color:#16213a;background:#ffe08a;box-shadow:0 5px 14px #0d162a33}
+.b7_ img{flex:none;width:38px;height:38px;border-radius:8px;object-fit:cover;object-position:50% 12%;background:#dfe5f0}
+.b7_>span:not(.ud7_){flex:1;min-width:0}.b7_ b{font-size:16px;line-height:1.2}.b7_>span>b{display:block}
+.b7_ small b{font-size:inherit}.b7_ small{display:block;font-size:13px;line-height:1.35;color:#2f3b52}
+.b7_ .btn{flex:none;min-height:40px;padding:6px 11px;white-space:nowrap}.b7_ .xq_{flex:none}
+.ud7_{display:flex;gap:4px}.ud7_ button{width:40px;height:40px;border:1.5px solid #16213a;border-radius:6px;background:#fff;color:#16213a;font-size:15px;line-height:1}.ud7_ button:disabled{opacity:.35}
+.v7_{margin:4px 0}.v7_>b{font:700 16px/1.2 var(--k-f,sans-serif);color:inherit}
+.tbo_ .bh7_ th{padding:7px 10px;background:#16213a;color:#fff;text-align:left;font-size:13px}.tbo_ tr.tg{box-shadow:inset 4px 0 0 #7fa8e6}
+/* 카드의 학년 */
+.lcg7_{position:absolute;right:0;bottom:0;padding:1px 5px 2px;border-radius:6px 0 0 0;background:#101a3ad9;color:#fff;font:600 11px/1.25 var(--k-f,sans-serif);letter-spacing:-.03em}
+.fon_ .lcg7_{font-size:10px;padding:0 4px 1px}
+.gr7_{margin-left:4px;font-style:normal;font-size:12px;font-weight:600;color:#46546b}
+@media(min-width:760px){.two_>.lf_ .l7_,.two_>.rt_ .l7_{margin-top:4px}}
+@media(max-height:520px){.r7_{min-height:44px}.r7_ img{width:32px;height:32px}.b7_{min-height:44px;margin:4px 0;padding:4px 7px}.b7_ img{width:32px;height:32px}.b7_ .btn,.ud7_ button,.b7_ .xq_{min-height:36px;height:36px}}
+@media(min-width:600px) and (max-height:520px){.v-team .tp7_{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;align-items:center}.v-team .tp7_>*{margin:0!important}.v-team .tp7_ button,.v-team .seg button{min-height:38px!important;padding:2px 5px!important}.v-team .luk_ small{display:inline;margin-left:5px}}
+.fmk_.rt7_{left:auto!important;right:1%;transform:translate(0,-50%)}.fmk_.lt7_{left:1%!important;transform:translate(0,-50%)}
+/* 승리 카드: 단원마다 석 장이 한 줄 */
+.ca_h{grid-column:1/-1;margin:14px 0 0;font:800 18px/1.3 var(--f,sans-serif)}.ca_h small{margin-left:5px;font-size:14px;font-weight:600;color:#46546b}.ca_h::before{display:none}
+.mvg_{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+.mvg_>*{display:grid;gap:1px;padding:0;border:0;background:none;text-align:left;color:inherit;font-family:inherit}
+.mvg_ i{aspect-ratio:2/3!important;background-size:cover!important;background-position:50% 0!important;border-radius:6px!important}
+.mvg_ .no i{opacity:.8}
+@media(min-width:760px){.mvg_{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media(min-aspect-ratio:1/1){#cgv .cv_im.full img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain}}
