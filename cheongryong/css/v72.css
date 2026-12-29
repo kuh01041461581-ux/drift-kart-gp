@@ -1,0 +1,112 @@
+/* ─────────────────────────────────────────────────────────────
+   7.0 대화 장면과 선택지
+   - 화면 가득한 배경 위에 인물이 크게 서고, 대사는 화면 맨 아래 짙은 판에 흰 글씨로 깔린다(중계 자막)
+   - 선택지는 홈플레이트 모양의 흰 판. 대사판 바로 위에 뜬다. 고르면 학교 색으로 찬다
+   - 인물의 얼굴 크기와 자리는 사진의 얼굴 좌표로 맞춘다(ui.js vnLay). 선택지와 대사판은 얼굴을 덮지 않는다
+   ───────────────────────────────────────────────────────────── */
+:root{--plate:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%);--vn-ink:#0b1426;--vn-tx:#f6f8fc;--vn-sub:#b9c5da}
+#modal.vn .mb{display:flex!important;flex-direction:column;justify-content:flex-end;padding:0!important;box-sizing:border-box;background:var(--vn-ink)}
+/* 배경 */
+#modal.vn .evb_{background-size:cover;background-position:50% 32%;overflow:hidden}
+#modal.vn .evb_::before{content:none}
+#modal.vn .mb::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0b142600 0,#0b142600 48%,#0b1426a6 82%,#0b1426e0 100%)}
+#modal.vn .mb::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:#0b1426;opacity:0;transition:opacity .22s}
+#modal.vn .mb.ask_::after{opacity:.08}
+/* 인물 */
+#modal.vn .mgc_,#modal.vn .mgc_.mgk_{position:absolute;left:var(--fx,50%)!important;top:var(--fy,20%)!important;bottom:auto!important;height:var(--fh,70%)!important;width:auto;max-width:none;transform:none;filter:none;transform-origin:50% 100%;transition:top .26s cubic-bezier(.2,.7,.3,1),left .26s cubic-bezier(.2,.7,.3,1),height .26s cubic-bezier(.2,.7,.3,1);animation:vnin_ .42s cubic-bezier(.2,.7,.25,1) both}
+#modal.vn .mb.same_ .mgc_{animation:vnsay_ .36s ease-out both}
+@keyframes vnin_{from{opacity:0;transform:translateX(26px)}}
+@keyframes vnsay_{40%{transform:translateY(-7px)}}
+#modal.vn .ca_{left:0;top:0;transform:none;width:100%;height:calc(100% - var(--vt,170px) + 20px);border-radius:0;box-shadow:none;object-fit:cover;object-position:50% 18%}
+#modal.vn .v3:not(.evb_){height:calc(100% - var(--vt,170px) + 64px)!important;bottom:auto}
+#modal.vn .v3:not(.evb_)>span{display:none}
+/* 장면 제목 */
+#modal.vn .tt_{position:absolute;left:0;top:calc(14px + env(safe-area-inset-top));right:auto;bottom:auto;z-index:4;margin:0;padding:8px 26px 8px max(14px,env(safe-area-inset-left));border:0;border-radius:0;background:#0b1426d9;color:#fff;box-shadow:inset 4px 0 0 var(--tc);font:600 14px/1.3 var(--k-f);font-style:normal;letter-spacing:-.01em;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%);animation:vntt_ .34s .06s ease-out both}
+@keyframes vntt_{from{transform:translateX(-24px);opacity:0}}
+/* 대사판 */
+#modal.vn .vn_{order:2;position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:3;flex:none;display:block;width:100%;max-width:none;min-height:0;margin:0!important;padding:0!important;border:0;border-radius:0;background:none;box-shadow:none;color:var(--vn-tx);box-sizing:border-box}
+#modal.vn .nr_{display:flex;align-items:flex-end;gap:10px;padding-left:env(safe-area-inset-left)}
+#modal.vn .vn_ .nm_{position:static;flex:none;margin:0;padding:8px 28px 8px 18px;border:0;border-radius:0;background:var(--tc);color:var(--ti,#fff);font:700 20px/1.2 var(--k-f)!important;letter-spacing:-.02em!important;clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%)}
+#modal.vn .nr_ small{padding:0 12px 7px 0;font:600 14px/1.2 var(--k-f);color:#fff;text-shadow:0 1px 4px #0b1426,0 0 12px #0b1426}
+#modal.vn .vtb_{min-height:112px;padding:15px max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:linear-gradient(180deg,#0b1426ee,#0b1426 60%);border-top:3px solid var(--tc);box-sizing:border-box}
+#modal.vn .vn_ .vt{margin:0!important;padding:0!important;border:0;font:500 18px/1.62 var(--k-f);letter-spacing:-.014em;color:var(--vn-tx);word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+#modal.vn .vn_ u{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:12px;height:12px;border:0;background:var(--k-gold);transform:rotate(45deg);opacity:0;animation:none;text-decoration:none}
+#modal.vn .vn_::before,#modal.vn .vn_::after,#modal.vn .vn_ u::before,#modal.vn .vn_ u::after{content:none!important}
+#modal.vn .vn_.nx u{opacity:1;animation:vnnx_ 1.1s ease-in-out infinite}
+@keyframes vnnx_{50%{transform:translateY(5px) rotate(45deg);opacity:.45}}
+/* 이름표 옆 초상화: 야구 카드처럼 흰 테두리 안에 얼굴 */
+#modal.vn .pt_{position:relative;flex:none;width:88px;height:88px;margin:0 0 -3px 14px;box-sizing:border-box;overflow:hidden;border:3px solid #fbfcfd;background:linear-gradient(165deg,#eef2f8,#bccadd);box-shadow:0 8px 18px #060b1880;font-style:normal;animation:vnpt_ .32s .05s cubic-bezier(.2,.75,.25,1) both}
+#modal.vn .pt_+.nm_{margin-left:-10px;padding-left:15px}
+#modal.vn .pt_ img{position:absolute;width:auto;max-width:none;display:block}
+#modal.vn .pp_ img{width:122%;height:auto;left:-11%;top:-2%}
+#modal.vn .tk4_{background-size:206% 206%;background-position:1.4% 1.4%}
+#modal.vn .mb.same_ .pt_{animation:none}
+@keyframes vnpt_{from{transform:translateY(26px);opacity:0}}
+#modal.vn .mb:has(.pt_) .vc:not(:empty){margin-bottom:10px!important}
+/* 바뀐 값 */
+#modal.vn .vn_ .fxc_{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 26px 0 0;padding:0}
+#modal.vn .vn_ .fxc_ span{padding:0;border-radius:0!important;background:none;color:#7fe3ad;font:700 16px/1.4 var(--k-f)}
+#modal.vn .vn_ .fxc_ span.d{background:none;color:#ff9d92}
+/* 선택지 */
+#modal.vn .vc{order:1;position:relative!important;inset:auto!important;z-index:3;flex:none;display:grid;gap:10px!important;width:100%;max-width:none;margin:0!important;padding:0 14px;box-sizing:border-box;filter:drop-shadow(0 8px 14px #060b1899)}
+#modal.vn .vc:not(:empty){margin:0 0 18px!important}
+#modal.vn .vc button{position:relative;isolation:isolate;overflow:hidden;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:1px 12px;width:100%;min-height:56px;margin:0;padding:10px 30px 10px 50px!important;border:0!important;border-radius:0!important;background:#fbfcfd!important;color:var(--k-ink)!important;box-shadow:none!important;clip-path:var(--plate);font:700 17.5px/1.36 var(--k-f)!important;letter-spacing:-.02em!important;text-align:left!important;word-break:keep-all;overflow-wrap:anywhere;opacity:1;transform:none;filter:none;transition:background-color .12s,color .12s,opacity .18s,transform .18s;animation:vnop_ .3s calc(var(--i)*.055s) cubic-bezier(.2,.75,.25,1) both!important}
+@keyframes vnop_{from{opacity:0;transform:translateX(34px)}}
+#modal.vn .vc button::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;right:auto;width:34px;height:auto;border:0;border-radius:0;background:var(--tc);box-shadow:none;transform:none;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);transition:none}
+#modal.vn .vc button::after{content:"";position:absolute;left:9px;top:calc(50% - 5.5px);width:11px;height:11px;box-sizing:border-box;border:2px solid #fff;background:none;transform:rotate(45deg)}
+#modal.vn .vc button>span:first-child:not(.efx_){flex:0 1 auto}
+#modal.vn .vc .efx_{display:flex;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-start;gap:0 10px;max-width:none;margin:0 0 0 auto}
+#modal.vn .vc .efx_ i{padding:0;border:0;border-radius:0;background:none!important;font:600 14px/1.45 var(--k-f)!important;font-style:normal;letter-spacing:-.01em;color:var(--k-good)}
+#modal.vn .vc .efx_ i.d{color:var(--k-bad)}#modal.vn .vc .efx_ i.r{color:#7a5200}
+#modal.vn .vc button:active,#modal.vn .vc button.pick_{background:var(--tc)!important;color:var(--ti,#fff)!important;transform:none!important}
+#modal.vn .vc button:active::after,#modal.vn .vc button.pick_::after{background:var(--k-gold);border-color:var(--k-gold)}
+#modal.vn .vc button:active .efx_ i,#modal.vn .vc button.pick_ .efx_ i{color:inherit}
+#modal.vn .vc.done_ button.pick_{animation:none!important;transform:translateX(6px)!important}
+#modal.vn .vc.done_ button:not(.pick_){animation:none!important;opacity:0;transform:translateX(-16px)}
+#modal.vn .fly{z-index:5}
+/* 휴대폰 가로: 인물은 왼쪽, 선택지는 오른쪽, 대사판은 아래 */
+@media(orientation:landscape) and (max-height:560px){
+#modal.vn .vc:not(:empty){position:absolute!important;left:auto!important;right:max(14px,env(safe-area-inset-right))!important;bottom:calc(var(--vt,120px) + 10px)!important;top:auto!important;width:min(47%,460px);margin:0!important;padding:0;gap:7px!important}
+#modal.vn .vc button{min-height:48px;padding:6px 28px 6px 46px!important;font-size:16px!important}
+#modal.vn .vtb_{min-height:78px;padding-top:9px;padding-bottom:calc(11px + env(safe-area-inset-bottom))}
+#modal.vn .vn_ .vt{font-size:16.5px;line-height:1.5}
+#modal.vn .vn_ .nm_{padding:5px 24px 5px max(16px,env(safe-area-inset-left));font-size:17px!important}#modal.vn .nr_ small{padding-bottom:5px;font-size:13px}
+#modal.vn .pt_{width:66px;height:66px;margin-left:max(14px,env(safe-area-inset-left));border-width:2px;margin-bottom:-3px}#modal.vn .pt_+.nm_{padding-left:12px}
+#modal.vn .vn_ .fxc_{margin-top:5px}#modal.vn .vn_ .fxc_ span{font-size:15px}
+#modal.vn .mb::before{background:linear-gradient(180deg,#0b142600 0,#0b142600 50%,#0b1426b0 100%),linear-gradient(90deg,#0b142600 44%,#0b142680 100%)}
+#modal.vn .v3:not(.evb_){right:36%;-webkit-mask:linear-gradient(90deg,#000 66%,#0000);mask:linear-gradient(90deg,#000 66%,#0000)}
+}
+/* PC */
+@media(min-width:1000px) and (min-height:561px){
+#modal.vn .vc:not(:empty){position:absolute!important;left:auto!important;right:max(48px,calc(50vw - 560px))!important;bottom:calc(var(--vt,190px) + 26px)!important;top:auto!important;width:480px;margin:0!important;padding:0;gap:12px!important}
+#modal.vn .vc button{min-height:60px;padding-left:54px!important;font-size:18px!important;cursor:pointer}
+#modal.vn .vc button:hover,#modal.vn .vc button:focus-visible{background:var(--tc)!important;color:var(--ti,#fff)!important;outline:0!important}
+#modal.vn .vc button:hover .efx_ i,#modal.vn .vc button:focus-visible .efx_ i{color:inherit}
+#modal.vn .vc button:hover::after,#modal.vn .vc button:focus-visible::after{background:var(--k-gold);border-color:var(--k-gold)}
+#modal.vn .nr_{padding-left:max(48px,calc(50vw - 560px))}
+#modal.vn .vtb_{min-height:138px;padding:20px max(48px,calc(50vw - 560px)) 28px}
+#modal.vn .vn_ .vt{max-width:56em;font-size:20px;line-height:1.6}
+#modal.vn .vn_ .nm_{font-size:22px!important}#modal.vn .pt_{width:116px;height:116px;margin-left:0;border-width:4px}
+#modal.vn .vn_ u{right:max(48px,calc(50vw - 560px));bottom:28px}
+#modal.vn .tt_{top:24px;padding-left:24px;font-size:15px}
+#modal.vn .v3:not(.evb_){right:26%;-webkit-mask:linear-gradient(90deg,#000 72%,#0000);mask:linear-gradient(90deg,#000 72%,#0000)}
+#modal.vn .mb::before{background:linear-gradient(180deg,#0b142600 0,#0b142600 52%,#0b1426a6 100%),linear-gradient(90deg,#0b142600 50%,#0b142666 100%)}
+}
+@media(prefers-reduced-motion:reduce){#modal.vn .mgc_,#modal.vn .tt_,#modal.vn .vc button,#modal.vn .vn_.nx u{animation:none!important;transition:none!important}}
+.calm #modal.vn .vc button,.calm #modal.vn .mgc_{animation:none!important}
+/* 창 안의 선택지, 목표 고르기, 경기 중 타임도 같은 홈플레이트 판 */
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w),#modal .gcs_ button,#cmd .tml_ button{isolation:isolate;overflow:hidden!important;min-height:58px;padding:10px 32px 10px 52px!important;border-radius:0!important;background:#e7edf2!important;box-shadow:none!important;clip-path:var(--plate)}
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w)::before,#modal .gcs_ button::before,#cmd .tml_ button::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;right:auto;width:36px;height:auto;border:0!important;border-radius:0;background:var(--tc)!important;transform:none;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w)::after,#modal .gcs_ button::after,#cmd .tml_ button::after{content:"";position:absolute;left:10px;top:calc(50% - 5.5px);width:11px;height:11px;box-sizing:border-box;border:2px solid #fff;background:none;transform:rotate(45deg)}
+#modal .mb .btns.opt_ .btn.hot:not(.sm)::before{background:var(--k-red)!important}
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w):not(:disabled):active,#modal .gcs_ button:active,#cmd .tml_ button:not(:disabled):active{background:var(--tc)!important;color:var(--ti,#fff)!important}
+#modal .mb .btns.opt_ .btn:not(.sm):not(:disabled):active::after,#modal .gcs_ button:active::after,#cmd .tml_ button:active::after{background:var(--k-gold);border-color:var(--k-gold)}
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w):disabled,#cmd .tml_ button:disabled{background:#eef1f3!important;color:#5a6661!important;box-shadow:none!important}
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w):disabled::before,#cmd .tml_ button:disabled::before{background:#a9b6bf!important}
+#modal .mb .btns.opt_{gap:10px!important}#modal .gcs_{gap:10px}#modal .gcs_ i{right:30px}
+#cmd .tml_ button{min-height:52px;padding:8px 26px 8px 44px!important}#cmd .tml_ button::before{left:0;width:31px}#cmd .tml_ button::after{left:8px;width:10px;height:10px;top:calc(50% - 5px)}
+@media(orientation:landscape) and (max-height:560px){#modal .mb .btns.opt_ .btn:not(.sm):not(.w){min-height:48px;padding:6px 24px 6px 44px!important}#modal .mb .btns.opt_ .btn:not(.sm):not(.w)::before{width:31px}#modal .mb .btns.opt_ .btn:not(.sm):not(.w)::after{left:8px}}
+@media(min-width:1000px){#modal .mb .btns.opt_ .btn:not(.w):not(:disabled):hover,#modal .gcs_ button:hover,#cmd .tml_ button:not(:disabled):hover{background:var(--tc)!important;color:var(--ti,#fff)!important}#modal .mb .btns.opt_ .btn:not(.w):not(:disabled):hover small,#modal .gcs_ button:hover small,#modal .gcs_ button:hover i,#cmd .tml_ button:not(:disabled):hover small{color:inherit!important}}
+/* 사진 장면(약속·행사)의 글 판도 같은 짙은 판으로 */
+#cgv .cv_tx{background:linear-gradient(180deg,#0b1426ee,#0b1426 60%);color:#f6f8fc;border-top:3px solid var(--tc,var(--c))}
+#cgv .cv_tx h2,#cgv .cv_tx p{color:#f6f8fc!important}#cgv .cv_tx small{color:#b9c5da!important}#cgv .cv_tx li{color:#7fe3ad!important;background:none!important}

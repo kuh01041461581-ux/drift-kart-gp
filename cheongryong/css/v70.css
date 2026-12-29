@@ -170,14 +170,14 @@ html:not(.kb_) #modal .btn:focus-visible,html:not(.kb_) #modal .mb button:focus-
 #modal .mb .q_{position:relative}#modal .mb .q_::after{content:"";position:absolute;inset:-11px}
 
 /* 갈래를 고르는 줄: 대화 선택지, 창 선택지, 목표, 경기 중 타임이 모두 같은 모양 */
-#modal.vn .vc button,#modal .mb .btns.opt_ .btn:not(.sm):not(.w),#modal .gcs_ button,#cmd .tml_ button{
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w),#modal .gcs_ button,#cmd .tml_ button{
 position:relative;isolation:auto;overflow:visible;display:block!important;width:100%;min-height:var(--k-row);margin:0;padding:10px 14px 10px 46px!important;border:0!important;border-radius:var(--k-rb)!important;background:var(--k-paper)!important;color:var(--k-ink)!important;box-shadow:inset 0 0 0 1.5px var(--k-ink)!important;font:700 17px/1.35 var(--k-f)!important;letter-spacing:-.015em!important;text-align:left!important;text-shadow:none;word-break:keep-all;overflow-wrap:anywhere;transform:none;filter:none;opacity:1;animation:none!important}
-#modal.vn .vc button::before,#modal .mb .btns.opt_ .btn:not(.sm):not(.w)::before,#modal .gcs_ button::before,#cmd .tml_ button::before{
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w)::before,#modal .gcs_ button::before,#cmd .tml_ button::before{
 content:"";position:absolute;z-index:auto;left:17px;right:auto;top:calc(50% - 7px);bottom:auto;width:14px;height:14px;border:2px solid var(--k-ink);border-radius:0;background:none;box-sizing:border-box;box-shadow:none;transform:rotate(45deg);transition:none}
-#modal.vn .vc button::after,#modal .mb .btns.opt_ .btn:not(.sm):not(.w)::after{content:none}
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w)::after{content:none}
 #modal .mb .btns.opt_ .btn.hot:not(.sm)::before{background:var(--k-red);border-color:var(--k-red)}
-#modal.vn .vc button:active,#modal.vn .vc button.pick_,#modal .mb .btns.opt_ .btn:not(.sm):not(.w):not(:disabled):active,#modal .gcs_ button:active,#cmd .tml_ button:not(:disabled):active{background:var(--k-ink)!important;color:#fff!important}
-#modal.vn .vc button:active::before,#modal.vn .vc button.pick_::before,#modal .mb .btns.opt_ .btn:not(.sm):not(:disabled):active::before,#modal .gcs_ button:active::before,#cmd .tml_ button:active::before{background:var(--k-gold);border-color:var(--k-gold)}
+#modal .mb .btns.opt_ .btn:not(.sm):not(.w):not(:disabled):active,#modal .gcs_ button:active,#cmd .tml_ button:not(:disabled):active{background:var(--k-ink)!important;color:#fff!important}
+#modal .mb .btns.opt_ .btn:not(.sm):not(:disabled):active::before,#modal .gcs_ button:active::before,#cmd .tml_ button:active::before{background:var(--k-gold);border-color:var(--k-gold)}
 #modal .mb .btns.opt_ .btn small,#modal .gcs_ small,#cmd .tml_ small{display:block;margin-top:2px;font:500 14px/1.4 var(--k-f)!important;color:var(--k-ink2)}
 #modal button:not(:disabled):active small{color:inherit!important}
 #modal .mb .btns.opt_ .btn:not(.sm):not(.w):disabled,#cmd .tml_ button:disabled{background:#e8eeeb!important;color:#5a6661!important;box-shadow:inset 0 0 0 1.5px var(--k-rule2)!important}
@@ -186,25 +186,6 @@ content:"";position:absolute;z-index:auto;left:17px;right:auto;top:calc(50% - 7p
 #modal:not(.vn) .mb .btns.opt_.op2_{grid-template-columns:1fr 1fr!important}#modal .mb .btns.opt_ .btn.w:last-child:not(.sm){grid-column:1/-1;min-height:var(--k-tap)}
 #modal .gcs_{gap:var(--k-s2)}#modal .gcs_ i{position:absolute;right:14px;top:12px;padding:0;background:none!important;font:700 14px/1.4 var(--k-f)!important;color:var(--k-good)}#modal .gcs_ i.g1{color:#8a5200}#modal .gcs_ i.g2{color:var(--k-bad)}#modal .gcs_ b{display:block;padding-right:56px;font:700 17px/1.35 var(--k-f)!important}
 #modal .ihs_ button{border-radius:var(--k-rb);background:var(--k-paper);box-shadow:inset 0 0 0 1.5px var(--k-ink)}#modal .ihs_ img{border-radius:var(--k-r)}#modal .ihs_ b{font:700 16px/1.3 var(--k-f)!important}#modal .ihs_ small{font-size:13px}
-
-/* ── 대사 장면: 말하는 사람 → 상황 글 → 선택지 순으로 위에서 아래로. 선택지가 엄지 자리에 온다 ── */
-#modal.vn .mb{display:flex!important;flex-direction:column;justify-content:flex-end;padding:0 10px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
-#modal.vn .vn_,#modal.vn .vc{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%;max-width:620px;margin:0 auto!important;box-sizing:border-box;z-index:3;flex:none}
-#modal.vn .vn_{order:1;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px;min-height:128px;align-content:start;padding:0 0 14px!important;border:0;border-radius:var(--k-r);background:var(--k-paper);color:var(--k-ink);box-shadow:none}
-#modal.vn .vc{order:2;display:grid;gap:var(--k-s2)!important;padding:0}
-#modal.vn .vc:not(:empty){margin-top:var(--k-s2)!important}
-#modal.vn .vn_ .nm_{position:static;grid-column:1;padding:7px 14px 7px;border:0;border-radius:var(--k-r) 0 0 0;background:var(--tc);color:var(--ti,#fff);font:700 16px/1.3 var(--k-f)!important}
-#modal.vn .vn_ .tt_{position:static;grid-column:2;justify-self:end;padding:0 14px 0 0;border:0;border-radius:0;background:none;box-shadow:none;font:500 13px/1.3 var(--k-f);color:var(--k-ink2)}
-#modal.vn .vn_ .vt{grid-column:1/-1;margin:0!important;padding:11px 14px 0;border-top:1px solid var(--k-rule);font:500 17px/1.6 var(--k-f);letter-spacing:-.012em;word-break:keep-all;overflow-wrap:anywhere}
-#modal.vn .vn_ .fxc_{grid-column:1/-1;margin:8px 14px 0}#modal.vn .fxc_ span{border-radius:var(--k-r)!important;font-size:14px}
-#modal.vn .vn_.tk_ .nm_{margin-left:74px}#modal.vn .vn_.tk_ .tkh_{z-index:2}
-#modal.vn .vc .efx_{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0 12px;max-width:none;margin:3px 0 0}
-#modal.vn .vc .efx_ i{padding:0;background:none!important;border-radius:0;font:600 14px/1.4 var(--k-f)!important;color:var(--k-good)}
-#modal.vn .vc .efx_ i.d{color:var(--k-bad)}#modal.vn .vc .efx_ i.r{color:#7a5200}
-#modal.vn .vc button:active .efx_ i,#modal.vn .vc button.pick_ .efx_ i{color:#fff}
-#modal.vn .vc.done_ button:not(.pick_){opacity:.45;transform:none;filter:none}
-#modal.vn .mgc_{bottom:calc(var(--dk,150px) - 34px)!important;transition:bottom .18s ease-out}
-#modal.vn .fly{z-index:5}
 
 /* ── 설정 ── */
 #modal .set{padding:12px 0;margin:0;border-top:1px solid var(--k-rule2)}
@@ -249,12 +230,6 @@ content:"";position:absolute;z-index:auto;left:17px;right:auto;top:calc(50% - 7p
 #modal .mb:has(>.nc_)>.btns{padding-top:6px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
 #modal:not(.vn) .mb .btns.opt_{grid-template-columns:repeat(3,1fr)!important}#modal .mb:has(.opt_){padding-top:10px;max-height:calc(100dvh - 6px)}#modal .mb:has(.opt_) h2{margin-bottom:2px}#modal .mb:has(.opt_) p{margin:4px 0}#modal .mb .btns.opt_{margin-top:6px!important;padding-top:8px!important}#modal .mb .btns.opt_ .btn:not(.sm):not(.w){min-height:var(--k-tap);padding-top:7px!important;padding-bottom:7px!important}
 #modal:not(.side):not(.vn) .mb .btns:not(.opt_) .btn:not(.sm){min-height:var(--k-tap)}
-#modal.vn .vn_,#modal.vn .vc{width:52%;max-width:none;margin-left:auto!important;margin-right:0!important}
-#modal.vn .vn_{min-height:96px;padding-bottom:10px!important}#modal.vn .vn_ .vt{padding-top:7px;font-size:16px;line-height:1.5}#modal.vn .vn_ .nm_{padding:5px 14px}
-#modal.vn .mb{justify-content:center;padding-right:max(10px,env(safe-area-inset-right))!important}
-#modal.vn .vc button{min-height:var(--k-tap);padding-top:6px!important;padding-bottom:6px!important;font-size:16px!important}
-#modal.vn .mgc_{left:24%!important;bottom:0!important}
-#modal.vn .v3:not(.evb_){right:calc(52% + 18px)}#modal.vn .mb{background:var(--td)}
 #cmd .tml_ button{min-height:var(--k-tap)}
 }
 /* ── PC ── */
@@ -264,12 +239,6 @@ content:"";position:absolute;z-index:auto;left:17px;right:auto;top:calc(50% - 7p
 #modal .mb:has(>.nc_){width:min(480px,100%);height:min(100dvh,900px)}
 #modal.side .mb:has(>.nc_){height:100%}
 #modal:not(.side):not(.vn) .mb .btns:not(.opt_) .btn{min-height:var(--k-tap)}
-#modal.vn .mb{padding:0 40px 36px!important}
-#modal.vn .vn_,#modal.vn .vc{width:520px;margin-right:0!important}
-#modal.vn .vn_{min-height:140px}
-#modal.vn .mgc_{left:32%!important;bottom:0!important}
-#modal.vn .vc button:hover,#modal .mb .btns.opt_ .btn:not(.w):not(:disabled):hover,#modal .gcs_ button:hover{background:var(--k-cell)!important}
-#modal.vn .vc button.pick_:hover,#modal .vc button:active:hover{background:var(--k-ink)!important}
 }
 /* 요구·노릴 코스 칸도 손가락 크기로 */
 @media(max-width:999px){#cmd[data-v=z] .zt{grid-template-columns:168px 1fr!important}#cmd[data-v=z] .zw .zb{width:168px;height:160px!important}#cmd[data-v=z] .zi p{font-size:15px!important}}
