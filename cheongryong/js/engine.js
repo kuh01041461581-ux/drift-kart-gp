@@ -85,6 +85,8 @@ const facMax=()=>Math.min(7,2+Math.floor(S.dev/22));
 const facCost=k=>Math.round(110*Math.pow(S.fac[k]+1,1.45)/10)*10;
 // 시설 외형. 레벨 0~2는 낡은 모습, 3~5는 새로 단장한 모습, 6~7은 최신 시설이다. 그림은 img/fc_<시설><단계>.webp (tools/fac/split.py)
 const FCSN=['낡은 시설','새로 단장한 시설','최신 시설'],facSt=(k,l=S.fac[k]||0)=>l>=6?2:l>=3?1:0,facIm=(k,s=facSt(k))=>`img/fc_${k}${s}.webp`;
+// 발전도에 따라 동네와 학교 전경이 달라진다(15, 40, 70). 그림은 img/town_d<단계>.webp, img/campus_d<단계>.webp, 시설은 img/campus_<시설><단계>.webp (tools/town/draw.py)
+const DVTH=[15,40,70],devSt=()=>DVTH.filter(x=>S.dev>=x).length,dvNx=()=>DVTH[devSt()]||0,DVSN=['조용한 동네','응원이 붙은 동네','야구의 거리','야구 도시'];
 const pros=()=>S.alumni.filter(a=>['KBO','NPB','MLB'].includes(a.to));
 const morBase=()=>45+Math.min(22,pros().length*1.6)+S.fame*.08;
 const tDate=t=>{const m=(2+Math.floor(t/3))%12+1;return m+'월 '+['상순','중순','하순'][t%3]};
@@ -147,10 +149,16 @@ function startCup(id){if(id==='dragonq')return startDQ();if(id==='dragon'){const
  if(me)queueCup();else{while(S.tour.alive.length>1)cupRound(null);S.tour.done=1;cupEnd()}}
 const RDN=n=>n===2?'결승':n===4?'준결승':n===8?'8강전':n+'강전';
 function queueCup(){const a=S.tour.alive,i=a.indexOf(S.sid),op=a[i^1],r=S.tour.rd.length;if(op<0){cupRound(null);if(S.tour.alive.length>1)return queueCup();S.q=[];return}S.q=[{ty:'cup',op,day:S.t*10+[0,3,5,8,10][r],name:`${CUPS[S.tour.id].n} ${RDN(a.length)}`,rd:a.length}]}
-function aiWin(a,b){return R()<1/(1+Math.exp((S.rt[b]-S.rt[a])/6.5))}
+// 간이 경기: 이닝마다 점수를 내 콜드게임과 연장까지 치른다. 전력 차에 따른 승률과 득점 분포는 자세한 엔진(공 하나씩 던지는 쪽)에 맞췄다
+// 전력 차 4면 승률 69%, 8이면 87%, 12면 94% 안팎(_t/quick.js로 견준다)
+const AIQ={mu:.525,p1:.292,k:.058,sd:.10};
+function aiGame(a,b){const d=typeof a==='object'?a.d:S.rt[a]-S.rt[b],f=s=>Math.exp(s*d*AIQ.k+gauss()*AIQ.sd),k=[f(1),f(-1)],sc=[0,0],inn=(i,x)=>{const mu=AIQ.mu*k[i]*x,p=Math.min(.82,AIQ.p1*Math.pow(k[i],.8)*(x>1?1.9:1)),q=1-p/Math.max(p+.02,mu);let n=0;if(R()<p){n=1;while(n<12&&R()<q)n++}return n},end=n=>{const v=Math.abs(sc[0]-sc[1]);return n>=5&&v>=10||n>=7&&v>=7||n>=9&&v>0};let n=1;
+ for(;n<=15;n++){const x=n>9?2.1:1;sc[0]+=inn(0,x);if((n>=9||end(n))&&sc[1]>sc[0])break;const h=inn(1,x);sc[1]+=n>=9&&sc[1]+h>sc[0]?sc[0]-sc[1]+1:h;if(end(n))break}
+ if(sc[0]===sc[1])sc[R()<.5?0:1]++;return{w:sc[0]>sc[1],sc,n}}
+function aiWin(a,b){return aiGame(a,b).w}
 function cupRound(my){const a=S.tour.alive,n=[],g=[];for(let i=0;i<a.length;i+=2){let w,sc;if(a[i]<0||a[i+1]<0){w=a[i]<0?a[i+1]:a[i];n.push(w);g.push({a:a[i],b:a[i+1],sc:null,w,bye:1});continue}const mine=my&&(a[i]===S.sid||a[i+1]===S.sid);
   if(mine){const op=a[i]===S.sid?a[i+1]:a[i];w=my.win?S.sid:op;sc=a[i]===S.sid?[my.me,my.op]:[my.op,my.me]}
-  else{w=aiWin(a[i],a[i+1])?a[i]:a[i+1];const x=ri(2,9),y=ri(0,x-1);sc=w===a[i]?[x,y]:[y,x]}
+  else{const g=aiGame(a[i],a[i+1]);w=g.w?a[i]:a[i+1];sc=g.sc}
   n.push(w);g.push({a:a[i],b:a[i+1],sc,w})}
  S.tour.rd.push(g);S.tour.alive=n}
 const cupNo=()=>S.year-1945;
@@ -300,7 +308,7 @@ function autoRole(){const L=pitchers(),f=p=>pitOvr(p)+(p.st.sta-50)*.35,A=[...L]
 function pickStarter(day){const L=pitchers().filter(p=>p.rest<=day);const s=L.find(p=>p.id===S.starter);if(s)return s;for(const id of S.rot||[]){const p=id!=null&&L.find(q=>q.id===id);if(p&&p.fat<72)return p}{const M=L.filter(p=>!/^(cl|su)$/.test(roleOf(p)));if(M.length&&M.length<L.length)L.splice(0,L.length,...M)}return L.sort((a,b)=>ovr(b)+b.st.sta*.15-b.fat*.12-(ovr(a)+a.st.sta*.15-a.fat*.12))[0]||pitchers().sort((a,b)=>a.rest-b.rest)[0]||S.pl.find(isP)}
 
 /* ---------- 경기 ---------- */
-const EVEN=1.6; // 전력 숫자가 같으면 승률도 반반이 되게 맞춘 값
+const EVEN=1.3; // 전력 숫자가 같으면 승률도 반반이 되게 맞춘 값
 function aiTeam(id,rating,tag){rating-=EVEN;const sd=seeded(id+'|'+S.year+'|'+(tag||'')),rg=()=>{let s=0;for(let i=0;i<6;i++)s+=sd();return(s-3)/.7},pk=a=>a[Math.floor(sd()*a.length)];
  const JN=tag==='jp'?[...JPN]:null;
  const mk_=(pos,b)=>{const st={};for(const k of pos==='P'?PK:BK)st[k]=cl(b+rg()*7,15,99);const pt=pos==='P'?mkPt(sd):undefined;const sk={};const pool=Object.keys(SKILLS).filter(k=>pos==='P'?SKILLS[k].t==='P':SKILLS[k].t==='B'||k==='wall');if(sd()<(b-48)/38)sk[pk(pool)]=1+(sd()<.3?1:0);
@@ -316,6 +324,8 @@ function aiTeam(id,rating,tag){rating-=EVEN;const sd=seeded(id+'|'+S.year+'|'+(t
 // 기록지에 적는 줄임말
 const b0_=ev=>ev.bat.id,FPK={P:'투',C:'포','1B':'1','2B':'2','3B':'3',SS:'유',LF:'좌',CF:'중',RF:'우'};
 function ab_(ev){const f=FPK[ev.fp]||'',x=ev.res;return ev.no?'낫아웃':ev.ci?'타방':ev.tp?'삼중살':x==='K'?'삼진':x==='BB'?'4구':x==='IBB'?'고4':x==='HBP'?'사구':x==='HR'?(ev.dir<-.2?'좌':ev.dir>.2?'우':'중')+'홈':x==='1B'?ev.bunt?'번안':f+'안':x==='2B'?f+'2':x==='3B'?f+'3':x==='E'?f+'실':x==='SAC'?'희번':x==='SF'?f+'희비':x==='FC'?f+'야선':x==='DP'?f+'병':x==='GO'?f+'땅':x==='LO'?f+'직':x==='PO'?'번비':ev.iff?f+'비':f+'비'}
+// 도루에 쓴 시간: 투구 동작(tp), 포수 송구(pop), 주자(run), 남거나 모자란 시간(gap, +면 주자가 빨랐다)
+const stW=(m,T,x,p,to,r,ok)=>{const u=cl(x,1e-4,1-1e-4);let g=T.M-CT.K.ss*Math.log(u/(1-u));if(ok!==(g>0))g=ok?.03:-.03;const q=v=>Math.round(v*100)/100;return{steal:{who:r.n,to,tp:q(T.tp),pop:q(T.pop),run:q(T.td-g),thr:q(T.td),gap:q(g),p:q(p)}}};
 class Match{
  constructor(o){ // o:{op:{n,rating,id,col}, home, imp, lvl, day, name, xp}
   Object.assign(this,o);this.inn=1;this.half=0;this.outs=0;this.bs=[null,null,null];this.sc=[0,0];this.line=[[],[]];this.H=[0,0];this.E=[0,0];this.over=false;this.logs=[];this.fired=new Set();this.buff={};this.xi={};
@@ -330,8 +340,8 @@ class Match{
   this.line[0][0]=0}
  newB(){return{ab:0,h:0,hr:0,rbi:0,bb:0,k:0,sb:0,e:0,r:0}}
  // 작전타임: 타석 도중으로 되돌릴 수 있게 경기 상태를 담아 둔다
- hold(){const c=m=>new Map([...m].map(([k,v])=>[k,{...v}]));return{f:{inn:this.inn,half:this.half,outs:this.outs,over:this.over},a:{bs:[...this.bs],sc:[...this.sc],H:[...this.H],E:[...this.E],line:this.line.map(x=>[...x]),buff:{...this.buff},hab:{...this.hab},buff_s:this.buff_s&&[...this.buff_s],wear:this.wear||0,groom:this.groom||0,shift:this.shift||'',_sh:this._sh},xr:this.xr?JSON.stringify(this.xr):null,ps:c(this.ps),bs:c(this.bs_),bi:this.T.map(t=>t.bi),lg:this.logs.length,pa:(this.pa||[[],[]]).map(x=>x.length)}}
- back(h){Object.assign(this,h.f,h.a);this.xr=h.xr?JSON.parse(h.xr):undefined;for(const[k,v]of h.ps)Object.assign(this.ps.get(k),v);for(const[k,v]of h.bs)Object.assign(this.bs_.get(k),v);this.T.forEach((t,i)=>t.bi=h.bi[i]);this.logs.length=h.lg;if(this.pa)this.pa.forEach((x,i)=>x.length=h.pa[i])}
+ hold(){const c=m=>new Map([...m].map(([k,v])=>[k,{...v}]));return{f:{inn:this.inn,half:this.half,outs:this.outs,over:this.over},a:{bs:[...this.bs],sc:[...this.sc],H:[...this.H],E:[...this.E],line:this.line.map(x=>[...x]),buff:{...this.buff},hab:{...this.hab},buff_s:this.buff_s&&[...this.buff_s],wear:this.wear||0,groom:this.groom||0,shift:this.shift||'',_sh:this._sh},xr:this.xr?JSON.stringify(this.xr):null,ps:c(this.ps),bs:c(this.bs_),bi:this.T.map(t=>t.bi),lg:this.logs.length,pa:(this.pa||[[],[]]).map(x=>x.length),wy:(this.wy||[]).length}}
+ back(h){Object.assign(this,h.f,h.a);this.xr=h.xr?JSON.parse(h.xr):undefined;for(const[k,v]of h.ps)Object.assign(this.ps.get(k),v);for(const[k,v]of h.bs)Object.assign(this.bs_.get(k),v);this.T.forEach((t,i)=>t.bi=h.bi[i]);this.logs.length=h.lg;if(this.pa)this.pa.forEach((x,i)=>x.length=h.pa[i]);if(this.wy)this.wy.length=h.wy||0}
  newP(){return{bf:0,n:0,o:0,h:0,r:0,k:0,bb:0,dead:0}}
  get off(){return this.T[this.half]}get def(){return this.T[1-this.half]}
  get batter(){return this.off.bat[this.off.bi]}
@@ -339,17 +349,19 @@ class Match{
  risp(){return this.bs[1]||this.bs[2]}
  late(side){const d=this.sc[side]-this.sc[1-side];return this.inn>=7&&d<=0&&d>=-4}
  lateP(){return this.inn>=7&&Math.abs(this.sc[0]-this.sc[1])<=3}
+ // 승부처의 압박(0~1.3): 득점권, 경기 후반, 점수 차, 큰 경기. 멘탈이 강하면 힘이 되고 약하면 짐이 된다
+ press_(){const d=Math.abs(this.sc[0]-this.sc[1]),n=this.bs.filter(Boolean).length,c=d<=1?1:d===2?.7:d===3?.45:.1;return Math.min(1.3,(this.risp()?.40:0)+(n>2?.12:0)+(this.inn>=9?.75:this.inn>=7?.50:this.inn>=5?.18:0)*c+(this.imp?.12:0))}
  // 비·눈: 몸이 굳고 공이 미끄러워 양 팀 모두 능력이 조금 떨어진다
  wxE(){const w=this.wx;return w&&(w.k==='rain'||w.k==='snow')?.022*(w.lv||0):0}
  mod(p,side){let m=[0,.95,.975,1,1.022,1.045][p.cond||3];{const w=this.wx;if(w&&w.k==='rain')m*=1-.04*(w.lv||0);else if(w&&w.k==='snow')m*=1-.05*(w.lv||0)}if(this.T[side].me)m*=(p.fat>30?1-(p.fat-30)*.0019:1)*(1+(S.mor-55)*.0011)*(1+xpLv(p)*.006)*(1+stV(p,'m'))*(1+(this.ty==='prac'?0:S.boost||0)+(S.syn||0));return m}
  ske(p,key,ctx){let v=0;for(const k in p.sk||{}){const s=SKILLS[k];if(s.e[key]===undefined)continue;if(s.w==='risp'&&!this.risp())continue;if(s.w==='late'&&!(ctx==='P'?this.lateP():this.late(this.half)))continue;if(s.on&&ctx!=='on')continue;v+=s.e[key]*p.sk[k];if(p.sk[k]&&ctx!=='q')this.fired.add(p.n+'|'+k)}return v}
  fldAt(pos){const b=this.def.bat.find(x=>x.pos===pos);if(pos==='P')return{p:this.pitcher,v:this.pitcher.st.fld,arm:55};if(!b)return{v:45,arm:45};const side=1-this.half,m=this.mod(b.p,side);const st=b.p.st;return{p:b.p,v:(st.fld??25)*m-(this.def.me?outPos(b.p,pos):0)+this.ske(b.p,'fld','q')+(this.buff['focus'+side]||0),arm:(st.arm??30)*m+this.ske(b.p,'arm','q')}}
- pitEff(){const p=this.pitcher,side=1-this.half,s=this.ps.get(p.id),m=this.mod(p,side);const cold=(s.cold||0)*Math.max(0,1-s.bf/3);const lim=8+(p.st.sta+hb(p,'sta')+sgE(p,'sta')*2+this.ske(p,'sta','q'))*1.28;const over=Math.max(0,s.n-lim);const tired=Math.max(.6,1-over*.0085);
+ pitEff(){const p=this.pitcher,side=1-this.half,s=this.ps.get(p.id),m=this.mod(p,side);const cold=(s.cold||0)*Math.max(0,1-s.bf/3);const lim=8+(p.st.sta+hb(p,'sta')+sgE(p,'sta')*2+this.ske(p,'sta','q'))*1.28;const over=Math.max(0,s.n-lim);const tired=Math.max(.6,1-Math.max(0,s.n-40)*.0003*Math.min(1.6,80/lim)-over*.0085);
   const c=this.def.bat.find(b=>b.pos==='C');const lead=c?this.ske(c.p,'lead','q'):0;const sh=this.buff['noise'+this.half]?10:0;let shake=0;for(const r of this.bs)if(r)shake+=this.ske(r,'shake','on')+(r.pers==='능구렁이'&&this.off.me&&S.pl.includes(r)?1.5:0);const vC=this.buff['cheer'+side]||0,vA=this.buff['calm'+side]||0,vP=this.buff['plan'+side]||0;if(vA)shake*=.4;
-  const so=this.buff['soul'+side]||0;const mn=(this.risp()||this.lateP())?((p.st.men??50)-50)*.26:0;const rk=this.def.me&&p.pers==='악동'&&this.risp()?3:0;
+  const so=this.buff['soul'+side]||0;const mn=this.press_()*((p.st.men??50)-50)*.32;const rk=this.def.me&&p.pers==='악동'&&this.risp()?3:0;
   const F=k=>sgE(p,k);return{vel:hb(p,'vel')+p.st.vel*m*tired+F('vel')+this.ske(p,'vel','P')+so+rk+vC*.6-cold*3,ctl:-cold*12+hb(p,'ctl')+(this.bs.some(x=>x)?hb(p,'men')*.5:0)+vC*.6+vA+p.st.ctl*m*(tired*.7+.3*tired*tired)+this.ske(p,'ctl','P')+lead-sh-shake+(this.buff['visit'+side]||0)+rk+mn+F('ctl')+F('men')*.3,cmd:hb(p,'cmd')+vC*.6+vA*.4+vP+F('cmd')+(p.st.cmd??p.st.ctl)*m*tired+this.ske(p,'ctl','P')+lead-sh-shake*.6+mn+((p.aca??50)-50)*.08,brk:hb(p,'brk')+F('brk')+brkV(p)*m*tired+this.ske(p,'brk','P')+lead+so+rk+vP*.4,tired,lim,n:s.n}}
  batEff(){const p=this.batter.p,side=this.half,m=this.mod(p,side),g=k=>(p.st[k]??22);const ra=(this.buff['rally'+side]||0)-(this.buff['awe'+(1-side)]||0),sg=this.buff['sign'+side]||0,rk=this.off.me&&p.pers==='악동'&&this.risp()?3:0;
-  const mn=(this.risp()||this.lateP())?(g('men')-50)*.24:0,iq=((p.aca??50)-50)*.05,cb=this.off.me&&this.lateP()&&capOn('brat')?3:0;const F=k=>sgE(p,k);return{con:hb(p,'con')+plE(this,'con')+F('con')+g('con')*m+this.ske(p,'con','B')+ra+sg+rk+mn+iq+cb,eye:hb(p,'eye')+plE(this,'eye')+F('eye')+g('eye')*m+iq*2,pow:hb(p,'pow')+plE(this,'pow')+F('pow')+g('pow')*m+this.ske(p,'pow','B')+ra+rk+cb,spd:hb(p,'spd')+plE(this,'spd')+F('spd')+g('spd')*m,men:g('men')*m+(this.risp()?2:0)}}
+  const mn=this.press_()*(g('men')-50)*.30,iq=((p.aca??50)-50)*.05,cb=this.off.me&&this.lateP()&&capOn('brat')?3:0;const F=k=>sgE(p,k);return{con:hb(p,'con')+plE(this,'con')+F('con')+g('con')*m+this.ske(p,'con','B')+ra+sg+rk+mn+iq+cb,eye:hb(p,'eye')+plE(this,'eye')+F('eye')+g('eye')*m+iq*2,pow:hb(p,'pow')+plE(this,'pow')+F('pow')+g('pow')*m+this.ske(p,'pow','B')+ra+rk+cb,spd:hb(p,'spd')+plE(this,'spd')+F('spd')+g('spd')*m,men:g('men')*m+(this.risp()?2:0)}}
  useCard(i){const c=this.cards[i];if(!c||c.used)return null;const T=TACT[c.k],need=T.s==='off'?this.mi:1-this.mi;if(this.half!==need)return null;c.used=1;const lv=S.tac[c.k]||1,s=this.mi;
   if(c.k==='press')this.buff['press'+s]=.09+lv*.035;if(c.k==='sign')this.buff['sign'+s]=14+lv*5;if(c.k==='rally')this.buff['rally'+s]=6+lv*3;if(c.k==='noise')this.buff['noise'+s]=1;
   if(c.k==='visit'){this.buff['visit'+s]=6+lv*2;const q=this.ps.get(this.pitcher.id);q.n=Math.max(0,q.n-0);this.pitcher&&(q.ease=(q.ease||0)+10+lv*4)}if(c.k==='focus')this.buff['focus'+s]=14+lv*6;if(c.k==='soul'){this.buff['soul'+s]=7+lv*3;this.ps.get(this.pitcher.id).n+=8}
@@ -394,7 +406,7 @@ class Match{
   if(!keep)this.refit(t.bat);
   this.logs.push({i:this.inn,h:this.half,x:`선수 교체: ${old.n} 대신 ${p.n}`,r:0});return old}
  // 상대 벤치(6.8): 7회 뒤 따라가는 쪽이거나 접전이면 대타와 대주자를 낸다
- aiSub(){const t=this.off;if(t.me||!t.bn||!t.bn.length||this.over||this.carry||this.inn<7)return null;const i=this.half,d=this.sc[i]-this.sc[1-i];if(d>1||d<-5)return null;const V=p=>(p.st.con??18)*.44+(p.st.pow??18)*.34+(p.st.eye??18)*.1;
+ aiSub(){const t=this.off;if(t.me||!t.bn||!t.bn.length||this.over||this.carry||this.inn<7)return null;const i=this.half,d=this.sc[i]-this.sc[1-i];if(d>1||d<-5)return null;const V=p=>(p.st.con??18)*.44+(p.st.pow??18)*.34+(p.st.eye??18)*.1+(btS(p,this.pitcher)===this.pitcher.th?-1.4:1.4);
   const put=(s,p,k)=>{const o=s.p;(t.gone=t.gone||[]).push(o);s.p=p;this.bs_.set(p.id,this.newB());t.bn=t.bn.filter(q=>q!==p);const j=this.bs.indexOf(o);if(j>=0)this.bs[j]=p;this.logs.push({i:this.inn,h:this.half,x:`상대 ${k}: ${o.n} 대신 ${p.n}`,r:0});return{k,p,o}};
   const r=t.bn.find(p=>(p.st.spd??0)>=62);if(r&&this.inn>=8&&this.outs<2&&d<=0&&d>=-1)for(const q of[1,0]){const x=this.bs[q],s=x&&t.bat.find(b=>b.p===x);if(s&&s.pos!=='P'&&s.pos!=='C'&&(r.st.spd-(x.st.spd??40))>=14&&R()<.55)return put(s,r,'대주자')}
   const b=this.batter,h=t.bn.find(p=>V(p)-V(b.p)>=2.5);if(h&&b.pos!=='P'&&(this.bs.some(Boolean)||this.inn>=9)&&R()<.5)return put(b,h,'대타');return null}
@@ -403,21 +415,19 @@ class Match{
  canSteal(){return this.bs[0]&&!this.bs[1]||this.bs[1]&&!this.bs[2]}
  // 더블스틸: 1·2루에서 두 주자가 함께 뛴다. 포수는 앞 주자를 잡으러 3루로 던진다
  dsOK(){return!!(this.bs[0]&&this.bs[1]&&!this.bs[2])}
- dsP(){const r=this.bs[1],c=this.fldAt('C');return cl(.665+((r.st.spd??25)-c.arm)*.0062+(50-(this.pitcher.st.vel??50))*.0012+this.ske(r,'sb','q')-this.ske(this.pitcher,'sbd','q')-.13,.10,.93)}
+ dsP(){return CT.steal(this,1,{ds:.04}).p}
  // 1·3루 더블스틸(6.8): 1루 주자가 먼저 뛰어 송구를 끌어내고, 그사이 3루 주자가 홈으로 뛴다. 포수가 던지지 않으면 1루 주자만 2루에 간다
  d13(){return!!(this.bs[0]&&this.bs[2]&&!this.bs[1])}
- d13P(){const r=this.bs[2],q=this.bs[0],c=this.fldAt('SS');return cl(.56+((r.st.spd??25)-c.arm)*.0058+((q.st.spd??25)-50)*.0018+((r.aca??50)-50)*.0012+this.ske(r,'sb','q')*.6,.12,.88)}
+ d13P(){return CT.d13(this).p}
  // 태그업: 깊은 외야 뜬공이면 2루 주자는 3루로, 1루 주자는 2루로 뛴다. 홈 송구가 나오는 희생플라이 때는 더 쉽게 간다. 송구가 먼저 오면 아웃
- tagUp(ev,O,f,ps,sf){if(!O.at)return 0;const arm=30.5+(f.arm-50)*.085,go=(r,bx,bz)=>cl(1/(1+Math.exp(-(.95+Math.hypot(O.at[0]-bx,O.at[1]-bz)/arm-3.42+((r.st.spd??30)-50)*.012+(sf?.45:0))/.17)),.02,.98);let n=0;
-  const one=(i,bx,bz,th)=>{const r=this.bs[i];if(!r||this.bs[i+1]||this.outs>=3)return;const p=go(r,bx,bz);if(p<=th)return;this.bs[i]=null;n++;if(sf||R()<cl(p+.25,.62,.98)){this.bs[i+1]=r;ev.moves.push({p:r,f:i+1,t:i+2,tu:1});ev.txt+=` ${r.n}, 태그업으로 ${i+2}루까지`}else{this.outs++;ps.o++;ev.moves.push({p:r,f:i+1,t:i+2,tu:1,out:1});ev.tagout=1;ev.txt+=` 태그업한 ${r.n}, ${i+2}루에서 아웃!`}};
-  one(1,-19.4,-19.4,.40);one(0,0,-38.8,.50);return n}
+ tagUp(ev,O,f,ps,sf){return CT.tagUp(this,ev,O,f,ps,sf)}
  // 유대(신뢰)가 깊은 선수는 작전을 더 잘 해낸다: 유대 80 이상 +4%p, 50 이상 +2%p
  trust(p){const v=p&&p.bd||0;return v>=80?.04:v>=50?.02:0}
- // 번트를 제대로 대는 확률(실제 판정에 쓰는 값). 전진 수비를 만나면 12%p 떨어진다
- buntP(posT){const b=this.batter.p,P=this.pitEff();return cl(.66+((b.st.con??22)-50)*.004+this.ske(b,'bunt','B')-(P.vel-50)*.002-(q=>q==='infield'?.12:q==='bunt'?.20:0)(posT??this.al_())+this.trust(b),.18,.95)}
+ // 번트를 제대로 대는 확률(실제 판정에 쓰는 값). 번트 솜씨, 투수의 공, 구르는 속도, 달려든 야수와 주자의 시간을 여러 번 굴려 센다
+ buntP(posT){return CT.buntP(this,posT??this.al_())}
  // 같은 사인을 몰아 쓰면 상대가 읽는다: 이번에 그 사인을 내면 읽힐 정도(0~0.7)
  readP(t,sd='o'){if(!t||t==='swing'||t==='normal'||t==='bunt')return 0;const hb=this.hab||{},k=sd+this.half+t;return cl(((hb[k]||0)+1-(t==='dp'||t==='infield'?9:4))*.09,0,.7)}
- stealP(){const i=this.bs[0]&&!this.bs[1]?0:1,r=this.bs[i],c=this.fldAt('C');return cl(.665+((r.st.spd??25)-c.arm)*.0062+(50-(this.pitcher.st.vel??50))*.0012+this.ske(r,'sb','q')-this.ske(this.pitcher,'sbd','q')-(i===1?.1:0)+this.trust(r)+(this.off.me&&S.pl.includes(r)?(r.pers==='능구렁이'?.04:0)+(capOn('fox')?.03:0):0),.12,.95)}
+ stealP(){return CT.steal(this,this.bs[0]&&!this.bs[1]?0:1).p}
  change(p){if(this.def.me&&S.pl.includes(p)){const t=this.T[this.mi],w=t.wu?.[p.id]??0;this._cold=1-w;if(t.wq)t.wq=t.wq.filter(x=>x!==p.id)}else this._cold=0;const d=this.def;const i=d.pen.indexOf(p);if(i<0)return;const cy=this.carry;if(cy){const q=this.ps.get(d.pit.id);q.n+=cy.p.length-(cy.paidN||0);cy.paidN=cy.p.length}for(const k of['cheer','calm','plan'])this.buff[k+(1-this.half)]=0;d.pen.splice(i,1);d.pit=p;d.used.push(p);{const s=d.bat.find(b=>b.pos==='P');if(s){s.p=p;if(!this.bs_.has(p.id))this.bs_.set(p.id,this.newB())}}if(!this.ps.has(p.id))this.ps.set(p.id,this.newP());this.ps.get(p.id).cold=this._cold||0;this.buff['visit'+(1-this.half)]=0}
  // 규칙: 마운드에 오른 투수는 적어도 한 타자를 상대해야 한다
  canChange(){return this.def.pen.length>0&&this.ps.get(this.pitcher.id).bf>0}
@@ -439,17 +449,17 @@ class Match{
   this.fired=new Set();const M=this,bt=this.batter,b=bt.p,pit=this.pitcher,ps=this.ps.get(pit.id),bst=this.bs_.get(b.id);const posT=defT==='dp'||defT==='infield'?defT:this.al_();
   if(ps.ease){ps.n=Math.max(0,ps.n-ps.ease*.6|0);ps.ease=0}
   const ev={bat:b,pit,bases0:[...this.bs],outs0:this.outs,runs:0,moves:[],half:this.half,inn:this.inn,pitches:[],kind:'pa',skills:[],al:defT==='dp'||defT==='infield'?defT:this.al_()};
-  if(offT==='dsteal'&&this.dsOK()){const r=this.bs[1],q=this.bs[0],rs=this.bs_.get(r.id),qs=this.bs_.get(q.id),x_=R(),p_=this.dsP(),ok=this.force_?this.force_==='SB':x_<p_;ev.mgn=p_-x_;ev.close=Math.abs(ev.mgn)<.075&&!this.force_?1:0;this.ske(r,'sb');ev.kind='steal';ev.ds=1;ps.n+=1;
+  if(offT==='dsteal'&&this.dsOK()){const r=this.bs[1],q=this.bs[0],rs=this.bs_.get(r.id),qs=this.bs_.get(q.id),x_=R(),T_=CT.steal(this,1,{ds:.04}),p_=T_.p,ok=this.force_?this.force_==='SB':x_<p_;ev.why=stW(this,T_,x_,p_,3,r,ok);ev.mgn=p_-x_;ev.close=Math.abs(ev.mgn)<.075&&!this.force_?1:0;this.ske(r,'sb');ev.kind='steal';ev.ds=1;ps.n+=1;
    if(ok){this.bs[2]=r;this.bs[1]=q;this.bs[0]=null;if(rs)rs.sb++;if(qs)qs.sb++;ev.moves.push({p:r,f:2,t:3},{p:q,f:1,t:2});ev.res='SB';ev.txt=`더블스틸 성공! ${r.n} 3루, ${q.n} 2루`}
    else{this.bs[1]=q;this.bs[0]=null;this.outs++;ps.o++;ev.moves.push({p:r,f:2,t:3,out:1},{p:q,f:1,t:2});ev.res='CS';ev.txt=`더블스틸 실패. ${r.n} 3루에서 아웃, ${q.n} 2루로`}
    return this.fin(ev,false)}
-  if(offT==='dsteal'&&this.d13()){const r=this.bs[2],q=this.bs[0],rs=this.bs_.get(r.id),qs=this.bs_.get(q.id),p_=this.d13P();ev.kind='steal';ev.ds=1;ev.d13=1;ev.close=0;ps.n+=1;this.bs[0]=null;this.bs[1]=q;
+  if(offT==='dsteal'&&this.d13()){const r=this.bs[2],q=this.bs[0],rs=this.bs_.get(r.id),qs=this.bs_.get(q.id),D_=CT.d13(this),p_=D_.p;ev.why={run:{who:r.n,to:4,thr:Math.round(D_.td*100)/100,run:Math.round(D_.tr*100)/100}};ev.kind='steal';ev.ds=1;ev.d13=1;ev.close=0;ps.n+=1;this.bs[0]=null;this.bs[1]=q;
    if(R()<.26){ev.hold=1;if(qs)qs.sb++;ev.moves.push({p:q,f:1,t:2});ev.res='SB';ev.txt=`포수가 3루 주자를 보느라 던지지 못합니다. ${q.n}, 2루까지`}
    else if(R()<p_){this.bs[2]=null;if(rs)rs.sb++;if(qs)qs.sb++;ev.moves.push({p:r,f:3,t:4},{p:q,f:1,t:2});this.run(r,ev);ps.r++;ev.res='SB';ev.txt=`1·3루 더블스틸! 송구를 끌어낸 사이 3루 주자 ${r.n}, 홈으로 들어옵니다`}
    else{this.bs[2]=null;this.outs++;ps.o++;ev.moves.push({p:r,f:3,t:4,out:1},{p:q,f:1,t:2});ev.res='CS';ev.txt=`1·3루 더블스틸 실패. 되돌아온 송구에 3루 주자 ${r.n} 홈에서 아웃`}
    return this.fin(ev,false)}
-  if(offT==='steal'&&this.canSteal()){const i=this.bs[0]&&!this.bs[1]?0:1,r=this.bs[i],x_=R(),p_=this.stealP(),ok=this.force_?this.force_==='SB':x_<p_;ev.mgn=p_-x_;ev.close=Math.abs(ev.mgn)<.075&&!this.force_?1:0;this.ske(r,'sb');const rs=this.bs_.get(r.id);ev.kind='steal';ps.n+=1;
-   if(ok){if(R()<.05){}this.bs[i+1]=r;this.bs[i]=null;if(rs)rs.sb++;ev.moves.push({p:r,f:i+1,t:i+2});ev.res='SB';ev.txt=`${r.n}, ${i+2}루 도루 성공!`}
+  if(offT==='steal'&&this.canSteal()){const i=this.bs[0]&&!this.bs[1]?0:1,r=this.bs[i],x_=R(),T_=CT.steal(this,i),p_=T_.p,ok=this.force_?this.force_==='SB':x_<p_;ev.why=stW(this,T_,x_,p_,i+2,r,ok);ev.mgn=p_-x_;ev.close=Math.abs(ev.mgn)<.075&&!this.force_?1:0;this.ske(r,'sb');const rs=this.bs_.get(r.id);ev.kind='steal';ps.n+=1;
+   if(ok){this.bs[i+1]=r;this.bs[i]=null;if(rs)rs.sb++;ev.moves.push({p:r,f:i+1,t:i+2});ev.res='SB';ev.txt=`${r.n}, ${i+2}루 도루 성공!`}
    else{this.bs[i]=null;this.outs++;ps.o++;ev.moves.push({p:r,f:i+1,t:i+2,out:1});ev.res='CS';ev.txt=`${r.n}, 도루 실패 아웃`;if(i===0&&!this.bs[2]&&!this.force_&&p_-x_<-.12&&R()<.38){ev.rd=1;ev.close=0;ev.txt=`도루가 읽혔습니다. 1루와 2루 사이에서 협살, ${r.n} 아웃`}}
    return this.fin(ev,false)}
   const P=this.pitEff(),B=this.batEff();
@@ -465,83 +475,61 @@ class Match{
      else{this.outs++;ps.o++;ev.res='PK';ev.moves.push({p:r,f:1,t:1,out:1});ev.txt=`견제에 걸렸습니다! 1루와 2루 사이에서 협살, ${r.n} 아웃`}}
     else{this.bs[0]=null;this.outs++;ps.o++;ev.res='PK';ev.moves.push({p:r,f:1,t:1,out:1});ev.txt=`${pit.n}의 재빠른 견제! 1루 주자 ${r.n} 아웃`}return this.fin(ev,false)}}
   // 폭투
-  let wild=this.bs.some(Boolean)?cl(.013+(50-P.ctl)*.0004,.004,.035)+(this.buff['noise'+this.half]?.03:0):0;for(const r of this.bs)if(r)wild+=this.ske(r,'wild','on');
+  const wc_=this.fldAt('C').v,wk_=pit.pt||{};let wild=this.bs.some(Boolean)?cl((.021+(50-P.ctl)*.0005+(wk_.fk!==undefined||wk_.sp!==undefined?.004:0))*(1+(50-wc_)*.013)+PARK.env(this).wet*.010,.005,.06)+(this.buff['noise'+this.half]?.03:0):0;for(const r of this.bs)if(r)wild+=this.ske(r,'wild','on');
   if(wild>0&&R()<wild){for(let i=2;i>=0;i--){const r=this.bs[i];if(!r)continue;this.bs[i]=null;ev.moves.push({p:r,f:i+1,t:i+2});if(i===2)this.run(r,ev);else this.bs[i+1]=r}ev.kind='steal';ev.res='WP';ev.pb=R()<cl(.32+(50-this.fldAt('C').v)*.006,.08,.6)?1:0;ev.txt=ev.pb?'포일! 포수가 공을 빠뜨려 주자들이 진루합니다':'폭투! 주자들이 한 베이스씩 진루합니다';ps.n++;if(ev.runs)ps.r+=ev.runs;return this.fin(ev,false)}
   // 타격 방해: 방망이가 포수 미트에 닿았다. 타자는 1루로 간다
   if(!offT?.startsWith('bunt')&&offT!=='squeeze'&&defT!=='walk'&&R()<.0009){ev.res='BB';ev.ci=1;ev.pitches=['S'];ps.n+=1;this.E[1-this.half]++;const cq=this.fldAt('C').p,q=cq&&this.bs_.get(cq.id);if(q)q.e++;this.walk(b,ev);ev.txt=`타격 방해! 방망이가 포수 미트에 닿았습니다. ${b.n} 1루로`;return this.fin(ev,true)}
   if(defT==='walk'){ev.res='IBB';ev.pitches=['B'];ps.n+=1;bst.bb++;ps.bb++;this.walk(b,ev);ev.txt=`${b.n}, 고의사구로 걸어나갑니다`;return this.fin(ev,true)}
-  if(offT==='bunt'||offT==='squeeze'){const third=this.bs[2],pr=this.buntP(posT);ev.pitches=pick([['X'],['X'],['F','X'],['B','X']]);ps.n+=ev.pitches.length;ev.bunt=1;ev.fp=pick(['P','3B','1B','C']);const f=this.fldAt(ev.fp);
-   const e=.03-(f.v-50)*.0006+errS*1.3+press*.8;const x=R();
-   if(x<pr){if(R()<e){ev.res='E';this.E[1-this.half]++;ev.err=1;ev.txt=`번트 타구 처리 실책! 모두 세이프`;bst.ab++;this.adv(1,b,ev,ps,false);return this.fin(ev,true)}
-    const hit=!this.outs&&R()<cl(.05+(B.spd-55)*.004+(b.sk?.bunt||0)*.05-(posT==='bunt'?.05:0),0,.35);
-    if(hit){ev.res='1B';bst.ab++;bst.h++;ps.h++;this.H[this.half]++;this.adv(1,b,ev,ps,true);ev.txt=`${b.n}, 절묘한 번트 안타!`;return this.fin(ev,true)}
-    ev.res='SAC';this.outs++;ps.o++;ev.moves.push({p:b,f:0,t:1,out:1});if(this.outs<3)this.push1(ev,ps,bst);ev.txt=third&&ev.runs?`스퀴즈 성공! ${b.n}의 번트로 득점`:`${b.n}, 희생번트 성공`;return this.fin(ev,true)}
+  if(offT==='bunt'||offT==='squeeze'){const third=this.bs[2],E_=PARK.env(this),q=CT.bunt(this,P,E_,posT,R,'B',Math.min(2,(this.carry?.p||[]).filter(x=>x==='S'||x==='F').length));ev.pitches=q.pit;ps.n+=q.pit.length;ev.bunt=1;ev.fp=q.k||'C';const f=this.fldAt(ev.fp),r_=x=>x===undefined?undefined:Math.round(x*100)/100;
+   ev.why={bunt:{nas:Math.round(q.nas),v:q.v&&Math.round(q.v*3.6),roll:q.at&&Math.round(Math.hypot(...q.at)*10)/10,glove:r_(q.t)},park:E_.pk.k};if(q.lead)ev.why.run={who:this.bs[q.lead.li].n,to:q.lead.li+2,thr:r_(q.lead.T),run:r_(q.lead.T-q.lead.m),gap:r_(q.lead.m),out:q.r==='FC'?1:0};if(q.r!=='FC'&&q.r!=='ALL')delete ev.why.run;if(q.first){ev.why.throw1=r_(q.first.T);ev.why.run1=r_(q.first.run);ev.why.gap1=r_(q.first.m)}
+   const e=.03-(f.v-50)*.0006+errS*1.3+press*.8+E_.wet*.015;
+   if(q.r!=='pop'&&R()<e){ev.res='E';this.E[1-this.half]++;ev.err=1;delete ev.why.run;const fs=f.p&&this.bs_.get(f.p.id);if(fs)fs.e++;ev.txt=`번트 타구 처리 실책! 모두 세이프`;bst.ab++;this.adv(1,b,ev,ps,false);return this.fin(ev,true)}
+   if(q.r==='1B'){ev.res='1B';bst.ab++;bst.h++;ps.h++;this.H[this.half]++;this._O=null;this.adv(1,b,ev,ps,true);ev.txt=`${b.n}, 절묘한 번트 안타!`;return this.fin(ev,true)}
+   if(q.r==='ALL'){bst.ab++;ev.res='FC';ev.all=1;ev.tb=q.lead.li+2;this.push1(ev,ps,bst);this.bs[0]=b;ev.moves.push({p:b,f:0,t:1});ev.txt=ev.runs?`스퀴즈! 홈 송구가 늦었습니다. ${b.n}까지 모두 세이프`:'앞 주자를 노렸지만 세이프! 번트로 모두 살았습니다';return this.fin(ev,true)}
+   if(q.r==='SAC'){ev.res='SAC';this.outs++;ps.o++;ev.moves.push({p:b,f:0,t:1,out:1});if(this.outs<3)this.push1(ev,ps,bst);ev.txt=third&&ev.runs?`스퀴즈 성공! ${b.n}의 번트로 득점`:`${b.n}, ${ev.bases0.some(Boolean)?'희생번트 성공':'번트 아웃'}`;return this.fin(ev,true)}
    bst.ab++;this.outs++;ps.o++;
-   if(x<pr+.5*(1-pr)&&this.bs[0]){const li=this.bs[2]?2:this.bs[1]?1:0,lr=this.bs[li];this.bs[li]=null;ev.moves.push({p:lr,f:li+1,t:li+2,out:1});for(let i=li-1;i>=0;i--){if(this.bs[i]){this.bs[i+1]=this.bs[i];ev.moves.push({p:this.bs[i],f:i+1,t:i+2});this.bs[i]=null}}this.bs[0]=b;ev.moves.push({p:b,f:0,t:1});ev.res='FC';ev.txt='번트 실패, 선행 주자가 잡혔습니다'}
+   if(q.r==='FC'||q.r==='MISS'){const li=q.r==='FC'?q.lead.li:2,lr=this.bs[li];this.bs[li]=null;ev.tb=li+2;ev.moves.push({p:lr,f:li+1,t:li+2,out:1});for(let i=li-1;i>=0;i--){if(this.bs[i]){this.bs[i+1]=this.bs[i];ev.moves.push({p:this.bs[i],f:i+1,t:i+2});this.bs[i]=null}}this.bs[0]=b;ev.moves.push({p:b,f:0,t:1});ev.res='FC';ev.txt=li===2?'스퀴즈 실패, 3루 주자가 홈에서 잡혔습니다':'번트 실패, 선행 주자가 잡혔습니다'}
    else{ev.res='PO';ev.moves.push({p:b,f:0,t:1,out:1,stay:1});ev.txt='번트가 떴습니다. 아웃'}
    return this.fin(ev,true)}
   const hnr=offT==='hnr'&&this.bs[0];
   // 페이크 번트 슬래시: 번트 자세로 내야를 끌어내고 짧게 친다. 자꾸 쓰면 속지 않는다
   const sl=offT==='slash'&&(this.bs[0]||this.bs[1])&&this.outs<2;if(sl){const n=this.buff_s=this.buff_s||[0,0];ev.slash=1;ev.bite=R()<cl(.60+(posT==='infield'?.18:0)+this.ske(b,'bunt','B')-n[this.half]*.22,.08,.85);n[this.half]++}
-  const c=SIM.ctx(this,offT,defT);c.lk=this.off.me?this.look??null:null;c.am=this.def.me?this.aim??null:null;if(sl){c.sl=1;c.bite=ev.bite;c.ev-=10;c.con+=ev.bite?4:-2}
-  if(!this.wd)this.wd=c.wd=windOf(this);
+  const c=SIM.ctx(this,offT,defT);c.lk=this.off.me?this.look??null:null;c.am=this.def.me?this.aim??null:null;if(sl){c.sl=1;c.bite=ev.bite;c.ev-=13;c.con+=ev.bite?1:-6}
+  if(!this.wd)this.wd=windOf(this);c.wd=this.wd;
   // 같은 코스만 거듭 요구하면 타자가 노리고 들어온다
   if(c.am!=null){this.aimN=this.aimL===c.am?(this.aimN||0)+1:1;this.aimL=c.am;if(this.aimN>3&&R()<Math.min(.7,(this.aimN-3)*.16))c.lk=c.am}else if(this.def.me){this.aimL=null;this.aimN=0}
   // 같은 지시를 되풀이하면 상대가 읽는다: 몰아 쓸수록 이득이 줄고, 다른 지시를 섞으면 풀린다
   {const hb=this.hab=this.hab||{},rd=(t,sd)=>{for(const x in hb)if(x.startsWith(sd)&&x!==sd+t)hb[x]=Math.max(0,hb[x]-.5);if(!t||t==='swing'||t==='normal'||t==='bunt')return 0;const k=sd+t;hb[k]=(hb[k]||0)+1;return cl((hb[k]-(t==='dp'||t==='infield'?9:4))*.09,0,.7)},ro=rd(offT,'o'+this.half),rf=rd(defT,'d'+this.half);if(ro){c.guess=ro*.55;ev.read=ro>.5}if(rf){c.con+=9*rf;c.ev+=4*rf}}
   const cy=this.carry,cnt=cy?{b:Math.min(3,cy.p.filter(x=>x==='B').length),s:Math.min(2,cy.p.filter(x=>x==='S'||x==='F').length),n:cy.p.length,t:cy.pd?.at(-1)?.t,v:cy.pd?.at(-1)?.v}:null;
-  const h=SIM.pa(c,cnt);this.look=null;bst.pa_=(bst.pa_||0)+1;ev.pitches=h.pit;ev.pd0=h.pd;ev.sim=1;ps.n+=h.pit.length;{const T_=this.tk=this.tk||{p:[],b:[]};h.pd.forEach((d,i)=>T_.p.push([pit.id,d.t,d.v,d.rpm,d.ivb,d.hb,d.lx,d.ly,h.pit[i],d.sw?1:0]))}ev.zc=h.c;ev.zz={c:h.c,hit:h.lk,aim:c.am!=null&&h.c===c.am};
+  const h=SIM.pa(c,cnt);this.look=null;ev.why={tired:Math.round(P.tired*100)/100,n:ps.n,seen:c.seen+1,press:Math.round(this.press_()*100)/100};bst.pa_=(bst.pa_||0)+1;ev.pitches=h.pit;ev.pd0=h.pd;ev.sim=1;ps.n+=h.pit.length;{const T_=this.tk=this.tk||{p:[],b:[]};h.pd.forEach((d,i)=>T_.p.push([pit.id,d.t,d.v,d.rpm,d.ivb,d.hb,d.lx,d.ly,h.pit[i],d.sw?1:0]))}ev.zc=h.c;ev.zz={c:h.c,hit:h.lk,aim:c.am!=null&&h.c===c.am};
   if(h.r==='K'){ev.res='K';bst.ab++;bst.k++;ps.k++;
    if((!this.bs[0]||this.outs===2)&&!hnr&&!h.look&&h.pd.at(-1).ly<-1&&R()<cl(.05+(50-this.fldAt('C').v)*.002,.01,.16)){ev.no=1;this.walk(b,ev,ps);ev.txt=`${b.n}, 삼진이지만 포수가 공을 뒤로 빠뜨렸습니다. 낫아웃으로 출루!`;return this.fin(ev,true)}
    ps.o++;this.outs++;ev.look=!!h.look;ev.moves.push({p:b,f:0,t:0,out:1,stay:1});ev.txt=`${b.n}, ${ev.look?'루킹':'헛스윙'} 삼진!`;
-   if(hnr&&this.outs<3&&R()<.5){const r=this.bs[0];this.bs[0]=null;this.outs++;ps.o++;ev.moves.push({p:r,f:1,t:2,out:1});ev.txt+=' 주자까지 잡혀 더블아웃'}
+   if(hnr&&this.outs<3&&!this.bs[1]&&R()>CT.sg((CT.steal(this,0).M-.10)/CT.K.ss)){const r=this.bs[0];this.bs[0]=null;this.outs++;ps.o++;ev.moves.push({p:r,f:1,t:2,out:1});ev.txt+=' 주자까지 잡혀 더블아웃'}
    return this.fin(ev,true)}
   if(h.r!=='X'){ev.res=h.r;bst.bb++;ps.bb++;this.walk(b,ev,ps);ev.txt=h.r==='HBP'?`${b.n}, 몸에 맞는 공으로 출루`:`${b.n}, 볼넷으로 출루`;if(h.r==='HBP'){/* 헤드샷과 벤치클리어링: 사구 가운데 일부는 머리 쪽 공이고, 머리 쪽이거나 같은 팀이 또 맞으면 양 팀이 몰려나올 수 있다 */const X_=this.hbx=this.hbx||[0,0];X_[this.half]++;ev.head=R()<.12?1:0;ev.bc=R()<.05+(ev.head?.28:0)+(X_[this.half]>1?.15:0)?1:0;ev.txt=`${ev.head?'머리 쪽으로 향한 위험한 공! ':''}${b.n}, 몸에 맞는 공으로 출루${ev.bc?'. 벤치클리어링! 양 팀 선수들이 몰려나옵니다':''}`;if(ev.bc&&this.ty!=='prac')S.mor=cl(S.mor+3,0,100)}return this.fin(ev,true)}
-  bst.ab++;if(this.live)ev.xba=SIM.xba(this,c,h);const O=SIM.field(this,c,h);ev.bt=O.bt;ev.dir=O.dir;ev.dist=Math.round(O.dist);ev.EV=Math.round(O.EV);ev.LA=Math.round(O.LA);ev.at=O.at;ev.rest=O.rest;ev.hang=O.hang;ev.tm=O.tm;ev.tg=O.tg;ev.rt=O.rt;this.tk.b.push([b.id,ev.EV,ev.LA,ev.dist,O.hr?4:O.hit?O.b:0,O.dir,pit.id]);ev.off=O.off;ev.fp=O.fp;ev.wall=O.wall;ev.fl=O.fl;ev.tc=O.tc;ev.mg=O.mg;ev.gem=O.gem&&!O.hit?1:0;this._O=O;
+  bst.ab++;if(this.live)ev.xba=SIM.xba(this,c,h);const O=h.pre||SIM.field(this,c,h);Object.assign(ev.why,WHY.hit(this,ev,O,h));if(O.foulfly)ev.foulfly=1;if(O.hop)ev.hop=1;ev.bt=O.bt;ev.dir=O.dir;ev.dist=Math.round(O.dist);ev.EV=Math.round(O.EV);ev.LA=Math.round(O.LA);ev.at=O.at;ev.rest=O.rest;ev.hang=O.hang;ev.tm=O.tm;ev.tg=O.tg;ev.rt=O.rt;this.tk.b.push([b.id,ev.EV,ev.LA,ev.dist,O.hr?4:O.hit?O.b:0,O.dir,pit.id]);ev.off=O.off;ev.fp=O.fp;ev.wall=O.wall;ev.fl=O.fl;ev.tc=O.tc;ev.mg=O.mg;ev.gem=O.gem&&!O.hit?1:0;this._O=O;
   if(O.hr){ev.res='HR';ev.bt='FB';bst.h++;bst.hr++;ps.h++;this.H[this.half]++;const on=this.bs.filter(Boolean).length;this.adv(4,b,ev,ps,true);ev.txt=on===3?`${b.n}, 만루 홈런!!`:`${b.n}, ${['솔로','투런','쓰리런'][on]} 홈런! 비거리 ${ev.dist}m`;return this.fin(ev,true)}
   const inf=!['LF','CF','RF'].includes(O.fp);
-  const iff=inf&&!O.hit&&ev.bt==='FB'&&this.outs<2&&this.bs[0]&&this.bs[1];if(iff){this.outs++;ps.o++;ev.res='FO';ev.iff=1;ev.moves.push({p:b,f:0,t:1,out:1,stay:1});ev.txt=`인필드플라이 선언! ${b.n} 아웃, 주자는 제자리`;return this.fin(ev,true)}
+  const iff=inf&&!O.hit&&!O.foulfly&&ev.bt==='FB'&&this.outs<2&&this.bs[0]&&this.bs[1];if(iff){this.outs++;ps.o++;ev.res='FO';ev.iff=1;ev.moves.push({p:b,f:0,t:1,out:1,stay:1});ev.txt=`인필드플라이 선언! ${b.n} 아웃, 주자는 제자리`;return this.fin(ev,true)}
   const f=O.f||this.fldAt(ev.fp);this.ske(f.p||{},'fld');
-  if(O.hit){const n=O.b;ev.res=n+'B';ev.through=O.thr;ev.ifh=O.inf;bst.h++;ps.h++;this.H[this.half]++;this.adv(n,b,ev,ps,true,hnr);const z=Math.abs(ev.dir);ev.luck=n===1&&b.sk?.lucky&&O.EV<132?1:0;ev.txt=O.inf?`${b.n}, ${POSN[ev.fp]} 앞 내야 안타!`:`${b.n}, ${n===1?(({LF:'좌전',CF:'중전',RF:'우전'}[ev.fp]||'빗맞은')+' 안타'):n===2?(ev.wall?'담장을 맞히는 2루타':z>.6?`${ev.dir<0?'좌':'우'}익선상 2루타`:z>.18&&z<.48?`${ev.dir<0?'좌':'우'}중간을 가르는 2루타`:'외야를 넘기는 2루타'):'외야 깊숙한 3루타'}!`;if(ev.runs)ev.txt+=` ${ev.runs}타점`;if(ev.dash&&ev.runs)ev.txt+=`. ${ev.dash}, 빠른 발로 2루에서 홈까지!`;if(ev.hout){const fa=ev.asst&&this.fldAt(ev.asst);ev.txt+=fa&&fa.p&&fa.p.n?` 그러나 ${POSN[ev.asst]} ${fa.p.n}의 강한 송구에 주자는 홈에서 아웃! 보살`:' 그러나 주자는 홈에서 아웃!'}return this.fin(ev,true)}
-  const pe=cl((ev.bt==='GB'?.068+Math.min(.05,(O.off||0)*.008)+Math.max(0,O.EV-140)*.0007:.011)-(f.v-50)*.0013+(ev.bt==='GB'?errS+press+(this.wear||0)*.03+this.wxE():(errS+press)*.35+this.wxE()*.4),.004,.45);
-  if(R()<pe){ev.res='E';ev.err=1;ev.press=errS+press>.02;this.E[1-this.half]++;const fs=f.p&&this.bs_.get(f.p.id);if(fs)fs.e++;this.adv(1,b,ev,ps,false);ev.mamul=this.buff['mamul'+this.half]?1:0;ev.hop=ev.bt==='GB'&&!ev.mamul&&(this.wear||0)>.2&&R()<(this.wear||0)*1.2?1:0;ev.wet=!ev.hop&&!ev.mamul&&this.wxE()>0&&R()<.5?1:0;ev.txt=`${ev.hop?'파인 땅에 공이 튀었습니다. ':ev.wet?(this.wx.k==='snow'?'언 손에서 공이 빠졌습니다. ':'젖은 공이 손에서 미끄러졌습니다. '):''}${POSN[ev.fp]} 실책!${ev.mamul?' 구장의 마물이 깨어났습니다.':ev.press?' 압박이 통했습니다.':''} ${b.n} 출루`;return this.fin(ev,true)}
-  // 전진 수비에서 3루 주자가 뛰면 홈에서 승부한다. 만루면 홈은 포스 상황이라 태그가 필요 없다
-  if(ev.bt==='GB'&&posT==='infield'&&this.bs[2]&&this.outs<2&&!hnr&&ev.fp!=='C'&&O.at){const r=this.bs[2],fc=!!(this.bs[0]&&this.bs[1]),go=fc||R()<cl(.40+((r.st.spd??40)-50)*.006-((r.aca??50)-50)*.004+(offT==='contact'?.25:0),.10,.85);
-   if(go){const D=Math.hypot(O.at[0],O.at[1]),th=O.tc+.70+D/(30.5+(f.arm-50)*.06)+(fc?0:.16)+Math.min(.3,(O.off||0)*.05),rn=3.30-((r.st.spd??40)-50)*.014+(fc?.05:0),x_=R(),q_=1/(1+Math.exp(-(rn-th)/.15));ev.close=Math.abs(q_-x_)<.06?1:0;ev.home=1;this.bs[2]=null;
-    const on=this.bs[1],fr=this.bs[0];if(x_<q_){this.outs++;ps.o++;ev.moves.push({p:r,f:3,t:4,out:1})}else{ev.moves.push({p:r,f:3,t:4});this.run(r,ev);bst.rbi++;ps.r++}
-    if(on&&fr){this.bs[2]=on;ev.moves.push({p:on,f:2,t:3});this.bs[1]=null}if(fr){this.bs[1]=fr;ev.moves.push({p:fr,f:1,t:2})}this.bs[0]=b;ev.moves.push({p:b,f:0,t:1});ev.res='FC';
-    const who=`${POSN[ev.fp]}${f.p&&f.p.n?' '+jj(f.p.n,'이','가'):'가'}`;ev.txt=ev.runs?`${who} 홈으로 던졌지만 세이프! ${r.n} 득점, 타자도 1루에 삽니다`:`전진 수비 성공! ${who} 홈으로, 3루 주자 ${r.n} 아웃`;return this.fin(ev,true)}}
+  if(O.hit){const n=O.b;ev.res=n+'B';ev.through=O.thr;ev.ifh=O.inf;bst.h++;ps.h++;this.H[this.half]++;this.adv(n,b,ev,ps,true,hnr);const z=Math.abs(ev.dir);ev.luck=n===1&&b.sk?.lucky&&O.EV<132?1:0;ev.txt=O.inf?`${b.n}, ${POSN[ev.fp]} 앞 내야 안타!`:`${b.n}, ${n===1?(({LF:'좌전',CF:'중전',RF:'우전'}[ev.fp]||'빗맞은')+' 안타'):n===2?(ev.wall?'담장을 맞히는 2루타':z>.6?`${ev.dir<0?'좌':'우'}익선상 2루타`:z>.18&&z<.48?`${ev.dir<0?'좌':'우'}중간을 가르는 2루타`:'외야를 넘기는 2루타'):'외야 깊숙한 3루타'}!`;if(ev.runs)ev.txt+=` ${ev.runs}타점`;if(ev.dash&&ev.runs&&!ev.hout)ev.txt+=`. ${ev.dash}, 빠른 발로 2루에서 홈까지!`;if(ev.hout){const fa=ev.asst&&this.fldAt(ev.asst);ev.txt+=fa&&fa.p&&fa.p.n?` 그러나 ${POSN[ev.asst]} ${fa.p.n}의 강한 송구에 주자는 홈에서 아웃! 보살`:' 그러나 주자는 홈에서 아웃!'}else if(ev.bout)ev.txt+=` 그러나 ${ev.bout}루까지 욕심내다 아웃`;else if(ev.xout)ev.txt+=` ${ev.xout}루를 노리던 주자는 아웃`;return this.fin(ev,true)}
+  const pe=cl((ev.bt==='GB'?.057+Math.min(.05,(O.off||0)*.008)+Math.max(0,O.EV-140)*.0007+(O.hop?.16:0)+(O.g1!==undefined&&O.g1>-.25?.022:0):.008+(O.mg!==undefined&&O.mg<1.5?.010:0))-(f.v-50)*.0013+(ev.bt==='GB'?errS+press+(this.wear||0)*.012+this.wxE():(errS+press)*.35+this.wxE()*.4),.004,.45);ev.why.pe=Math.round(pe*1000)/1000;
+  if(R()<pe){ev.res='E';ev.err=1;ev.press=errS+press>.02;this.E[1-this.half]++;const fs=f.p&&this.bs_.get(f.p.id);if(fs)fs.e++;this.adv(1,b,ev,ps,false);ev.mamul=this.buff['mamul'+this.half]?1:0;ev.hop=O.hop&&!ev.mamul?1:0;ev.wet=!ev.hop&&!ev.mamul&&this.wxE()>0&&R()<.5?1:0;ev.txt=`${ev.hop?'파인 땅에 공이 튀었습니다. ':ev.wet?(this.wx.k==='snow'?'언 손에서 공이 빠졌습니다. ':'젖은 공이 손에서 미끄러졌습니다. '):''}${POSN[ev.fp]} 실책!${ev.mamul?' 구장의 마물이 깨어났습니다.':ev.press?' 압박이 통했습니다.':''} ${b.n} 출루`;return this.fin(ev,true)}
+  // 땅볼: 홈, 2루, 1루 가운데 어디로 던질지 정하고 시간으로 겨룬다(contest.js)
+  if(ev.bt==='GB')return CT.gb(this,ev,O,f,{ps,bst,b,B,posT,hnr,sl,offT});
   this.outs++;ps.o++;
-  if(ev.bt==='GB'){
-   if(this.bs[0]&&this.outs<3&&!hnr&&R()<cl(1/(1+Math.exp(-(O.rt-(O.tc+.98+Math.min(.3,(O.off||0)*.045)+Math.hypot(O.at[0],O.at[1]+38.8)/28+.66+27.4/(30.5+(f.arm-50)*.05))+.02)/.22))-(sl?(ev.bite?.22:-.06):0)+(posT==='dp'?.06:0),.03,.92)){const r=this.bs[0];this.bs[0]=null;this.outs++;ps.o++;ev.moves.push({p:r,f:1,t:2,out:1},{p:b,f:0,t:1,out:1});ev.res='DP';if(this.outs===2&&ev.outs0===0&&this.bs[1]&&!this.bs[2]&&ev.fp==='3B'&&(ev.off||0)<2.6&&R()<.16){const r2=this.bs[1];this.bs[1]=null;this.outs++;ps.o++;ev.tp=1;ev.moves.unshift({p:r2,f:2,t:3,out:1});ev.txt='3루를 밟고, 2루로, 다시 1루로! 삼중살! 단숨에 이닝이 끝났습니다';return this.fin(ev,true)}if(this.outs<3)this.push1(ev,ps,null);ev.txt=`${POSN[ev.fp]} 앞 병살타`;return this.fin(ev,true)}
-   if(this.bs[0]&&this.outs<3&&!hnr&&R()<.45){const r=this.bs[0];this.bs[0]=null;ev.moves.push({p:r,f:1,t:2,out:1});if(this.bs[2]){const h=this.bs[2];this.bs[2]=null;ev.moves.push({p:h,f:3,t:4});this.run(h,ev);bst.rbi++;ps.r++}if(this.bs[1]){this.bs[2]=this.bs[1];ev.moves.push({p:this.bs[1],f:2,t:3});this.bs[1]=null}this.bs[0]=b;ev.moves.push({p:b,f:0,t:1});ev.res='FC';ev.txt=`${POSN[ev.fp]} 땅볼, 선행 주자 아웃`;return this.fin(ev,true)}
-   // 6.0 상황 판단: 주자 2루(1·3루는 비어 있음)에 타구가 3루수·유격수 앞이면 2루 주자는 뛰면 안 된다.
-   // 학업이 높은 주자는 타구를 보고 멈추고, 낮은 주자는 3루로 뛰다 걸린다. 수비도 학업이 높을수록 뛰는 주자를 먼저 태그하고 1루까지 노린다
-   if(this.outs<3&&this.bs[1]&&!this.bs[0]&&!this.bs[2]&&!hnr&&!ev.bunt&&(ev.fp==='3B'||ev.fp==='SS')){const r=this.bs[1],ra=r.aca??50,fa=f.p?(f.p.aca??50):50;
-    if(R()<cl(.34-(ra-50)*.007,.05,.62)){if(R()<cl(.62+(fa-50)*.008,.25,.95)){this.bs[1]=null;ev.t3=1;
-      if(R()<cl(.42+((f.arm??50)-50)*.004-((b.st.spd??50)+hb(b,'spd')-50)*.007,.12,.72)){this.outs++;ps.o++;ev.moves.push({p:r,f:2,t:3,out:1,t3:1},{p:b,f:0,t:1,out:1});ev.res='DP';ev.txt=`${POSN[ev.fp]}, 3루로 뛰던 주자를 먼저 태그하고 1루까지! 병살`}
-      else{this.bs[0]=b;ev.moves.push({p:r,f:2,t:3,out:1,t3:1},{p:b,f:0,t:1});ev.res='FC';ev.txt=`${POSN[ev.fp]} 땅볼, 3루로 뛰던 2루 주자를 태그 아웃`}
-      return this.fin(ev,true)}}
-    else{ev.res='GO';ev.moves.push({p:b,f:0,t:1,out:1});ev.txt=`${b.n}, ${POSN[ev.fp]} 땅볼 아웃. 2루 주자는 타구를 보고 움직이지 않았습니다`;return this.fin(ev,true)}}
-   ev.res='GO';ev.moves.push({p:b,f:0,t:1,out:1});
-   if(this.outs<3){const h=this.bs[2];if(posT==='infield'&&h&&!this.bs[0]){ev.txt=`${POSN[ev.fp]} 땅볼 아웃, 3루 주자는 묶였습니다`;return this.fin(ev,true)}this.push1(ev,ps,bst)}
-   {const far_=(ev.off||0)>3.4&&ev.fp!=='P'&&ev.fp!=='C'&&ev.fp!=='1B';if(far_)ev.gem=1;ev.txt=far_?`${b.n}의 깊은 타구, ${POSN[ev.fp]}${f.p&&f.p.n?' '+jj(f.p.n,'이','가'):'가'} 걷어내 1루로! 호수비${ev.runs?'. 그사이 3루 주자 득점':''}`:`${b.n}, ${POSN[ev.fp]} 땅볼 아웃${ev.runs?' 사이 3루 주자 득점':''}`}return this.fin(ev,true)}
   ev.res=ev.bt==='LD'?'LO':'FO';ev.moves.push({p:b,f:0,t:1,out:1,stay:ev.fp.length>1&&inf?1:0});
-  if(!inf&&this.outs<3&&this.bs[2]&&R()<cl(1/(1+Math.exp(-(.95+Math.hypot(O.at[0],O.at[1])/(30.5+(f.arm-50)*.085)-3.42+((this.bs[2].st.spd??30)-50)*.012)/.17)),.03,.97)&&(ev.bt==='FB'||ev.dist>70)){const r=this.bs[2];this.bs[2]=null;ev.moves.push({p:r,f:3,t:4,tag:1});this.run(r,ev);bst.rbi++;bst.ab--;ps.r++;ev.res='SF';ev.txt=`${b.n}의 희생플라이! 3루 주자 득점`;this.tagUp(ev,O,f,ps,1);return this.fin(ev,true)}
-  if(hnr&&this.outs<3&&ev.bt==='LD'&&R()<.5){const r=this.bs[0];this.bs[0]=null;this.outs++;ps.o++;ev.moves.push({p:r,f:1,t:1,out:1});ev.res='DP';ev.txt='직선타! 귀루하지 못한 주자까지 아웃';return this.fin(ev,true)}
-  ev.txt=ev.gem?`${b.n}의 ${ev.bt==='LD'?'직선타':'타구'}, ${POSN[ev.fp]}${f.p&&f.p.n?' '+jj(f.p.n,'이','가'):'가'} 몸을 날려 잡아냅니다! 호수비`:`${b.n}, ${POSN[ev.fp]} ${ev.bt==='LD'?'직선타':'뜬공'} 아웃`;if(!inf&&this.outs<3&&ev.bt!=='LD')this.tagUp(ev,O,f,ps,0);return this.fin(ev,true)}
+  if((!inf||O.foulfly&&O.dist>38)&&this.outs<3&&this.bs[2]&&(ev.bt==='FB'||ev.dist>70)&&CT.sacFly(this,ev,O,f,{bst,ps,b}))return this.fin(ev,true);
+  if(hnr&&this.outs<3&&ev.bt==='LD'&&this.bs[0]&&!CT.race((O.tc+.80+Math.hypot(O.at[0]-19.4,O.at[1]+19.4)/30)-(O.tc+.55+Math.min(24,3+6*O.tc)/6.3),.18).ok){const r=this.bs[0];this.bs[0]=null;this.outs++;ps.o++;ev.moves.push({p:r,f:1,t:1,out:1});ev.res='DP';ev.txt='직선타! 귀루하지 못한 주자까지 아웃';return this.fin(ev,true)}
+  ev.txt=O.foulfly?`${b.n}, ${POSN[ev.fp]} 파울플라이 아웃`:ev.gem?`${b.n}의 ${ev.bt==='LD'?'직선타':'타구'}, ${POSN[ev.fp]}${f.p&&f.p.n?' '+jj(f.p.n,'이','가'):'가'} 몸을 날려 잡아냅니다! 호수비`:`${b.n}, ${POSN[ev.fp]} ${ev.bt==='LD'?'직선타':'뜬공'} 아웃`;if((!inf||O.foulfly&&O.dist>40)&&this.outs<3&&ev.bt!=='LD')this.tagUp(ev,O,f,ps,0);return this.fin(ev,true)}
  pd(p,k,i){const ks=Object.keys(p.pt||{fb:0});const w=ks.map(q=>q==='fb'?1.5:Math.max(.2,1+p.pt[q]*.08));let x=R()*sum(w),t='fb';for(let j=0;j<ks.length;j++){x-=w[j];if(x<=0){t=ks[j];break}}const T=PT[t],f=p.fm||0,z=t==='fb'||t==='ts'||t==='si'||t==='ct',X=T.x*(T.x>0?[.8,1,1.3,1.15][f]:[.75,1,1.25,1.1][f])+(z?[.03,-.03,-.13,-.12][f]:f===2?.08:0),Y=t==='fb'?[-.14,-.07,.08,-.16][f]:T.y*(z?[.9,1,1.25,1.35][f]:[1.12,1,.7,.42][f]);return{t,n:T.n,f,v:Math.round(kmh(p.st.vel)-R()*4+T.v+(R()-.5)*3),x:X*(p.th==='좌'?-1:1),y:Y,q:t==='fb'?p.st.vel:p.st.brk+(p.pt[t]||0)}}
  seq(r,n){const o=[];let b=0,s=0;const mid=n=>{for(let i=0;i<n;i++){if(R()<.5&&b<3){b++;o.push('B')}else if(s<2){s++;o.push(R()<.5?'S':'F')}else if(b<3){b++;o.push('B')}else o.push('F')}};
   if(r==='K'){const e=ri(0,3);const a=shuf(['S','F',...Array(e).fill('B')]);return[...a,'K']}if(r==='BB'){const s_=ri(0,2);return[...shuf(['B','B','B',...Array(s_).fill('F')]),'B4']}mid(Math.max(0,n-2));return[...o,'X']}
  run(r,ev){ev.runs++;this.sc[this.half]++;const x=this.bs_.get(r.id);if(x)x.r++}
  walk(b,ev,ps){if(this.bs[0]){if(this.bs[1]){if(this.bs[2]){ev.moves.push({p:this.bs[2],f:3,t:4});this.run(this.bs[2],ev);this.bs_.get(b.id).rbi++;if(ps)ps.r++}ev.moves.push({p:this.bs[1],f:2,t:3});this.bs[2]=this.bs[1]}ev.moves.push({p:this.bs[0],f:1,t:2});this.bs[1]=this.bs[0]}this.bs[0]=b;ev.moves.push({p:b,f:0,t:1})}
  push1(ev,ps,bst){for(let i=2;i>=0;i--){const r=this.bs[i];if(!r)continue;if(i<2&&this.bs[i+1])continue;this.bs[i]=null;ev.moves.push({p:r,f:i+1,t:i+2});if(i===2){this.run(r,ev);ps.r++;if(bst)bst.rbi++}else this.bs[i+1]=r}}
- adv(n,b,ev,ps,hit,hnr){const O=this._O,sp_=r=>((r.st.spd??30)-50),go=(x,z,tr,k)=>{const r=this.bs[x?0:n===2?0:1];if(!hit||!O||!O.rest||O.inf||O.get===undefined)return hit?.1:.3;const f=this.fldAt(O.fp),tt=O.get+k+Math.hypot(O.rest[0]-x,O.rest[1]-z)/(30.5+(f.arm-50)*.085);return 1/(1+Math.exp(-(tt-(tr-sp_(r)*.032-(this.outs===2?.35:0)))/.32))};const nb=[null,null,null];for(let i=2;i>=0;i--){const r=this.bs[i];if(!r)continue;let t=i+1+n;if(n===1&&hit){if(i===1&&R()<go(0,0,7.15,1.15))t=4;if(i===0&&(hnr||R()<go(-19.4,-19.4,7.05,1.25))&&!nb[2])t=3}if(n===2&&i===0&&R()<go(0,0,11.2-(hnr?.7:0),1.9))t=4;
-   // 두 베이스를 노리다 외야 송구에 홈에서 잡히기도 한다
-   if(t===4&&hit&&!ev.hout&&(n===1&&i===1||n===2&&i===0)&&O&&O.rest&&!O.inf&&R()<cl(.05+(this.fldAt(O.fp).arm-50)*.0034-sp_(r)*.0016,.012,.27)){this.outs++;ps.o++;ev.hout=1;ev.asst=O.fp;ev.moves.push({p:r,f:i+1,t:4,out:1});continue}
-   if(t===4&&hit&&n===1&&i===1&&(r.st.spd??30)>=66)ev.dash=r.n;
-   if(t>=4){ev.moves.push({p:r,f:i+1,t:4});this.run(r,ev);if(hit)this.bs_.get(b.id).rbi++;ps.r++}else{while(nb[t-1])t--;nb[t-1]=r;if(t!==i+1)ev.moves.push({p:r,f:i+1,t})}}
-  this.bs=nb;if(n>=4){this.run(b,ev);this.bs_.get(b.id).rbi++;ps.r++;ev.moves.push({p:b,f:0,t:4})}else{this.bs[n-1]=b;ev.moves.push({p:b,f:0,t:n})}}
+ adv(n,b,ev,ps,hit,hnr){return CT.adv(this,n,b,ev,ps,hit,hnr)}
  fin(ev,pa){const cy=this.carry;this.carry=null;if(cy&&pa&&ev.kind!=='steal'){const b=Math.min(3,cy.p.filter(x=>x==='B').length),s=Math.min(2,cy.p.filter(x=>x==='S'||x==='F').length),R_=ev.res,t=R_==='K'?[...Array(2-s).fill('S'),'K']:R_==='BB'?[...Array(3-b).fill('B'),'B4']:R_==='HBP'?['H']:R_==='IBB'?['B']:['X'];ev.pitches=ev.sim?[...cy.p,...ev.pitches]:[...cy.p,...t];ev.skip=cy.p.length;ev.cy=cy.pd;const q=this.ps.get(ev.pit.id);if(q)q.n+=cy.p.length-(cy.paidN||0)}
   {const q=this.ps.get(ev.pit.id);if(q){if(pa)q.bf++;if(q.n>105&&this.def.pen.length)q.n=105}}
   if(this.half===1&&this.inn>=9&&ev.res!=='HR'&&ev.runs>1&&this.sc[1]-ev.runs<=this.sc[0]&&this.sc[1]>this.sc[0]+1){const x=this.sc[1]-this.sc[0]-1;this.sc[1]-=x;ev.runs-=x;const q=this.ps.get(ev.pit.id);if(q)q.r-=x} // 끝내기는 결승점까지만 센다(홈런은 예외)
@@ -562,6 +550,7 @@ class Match{
   if(walkoff){this.over=1;this.wo=1;ev.walkoff=1}
   else if(this.outs>=3||this.mercy()&&this.half===1&&this.sc[1]>this.sc[0]){ev.endHalf=1;this.next()}
   if(ev.slash)ev.txt=(ev.bite?'페이크 번트에 내야가 달려들었습니다! ':'페이크 번트 슬래시. ')+ev.txt;
+  WHY.log(this,ev);ev.whyT=WHY.line(this,ev);if(ev.whyT&&ev.whyV>=3.4)ev.txt+=`${/[.!?]$/.test(ev.txt)?'':'.'} ${ev.whyT}`;
   this.logs.push({i:ev.inn,h:ev.half,x:ev.txt,r:ev.runs});return ev}
  mercy(){const d=Math.abs(this.sc[0]-this.sc[1]);return this.inn>=5&&d>=10||this.inn>=7&&d>=7}
  next(){this.bs=[null,null,null];this.outs=0;for(const k in this.buff)this.buff[k]=0;this.shift='';if(this.half===1&&!this.over){if(this.inn===3||this.inn===7){this.wear=(this.wear||0)*.4;this.groom=1}else if(this.inn===5){this.wear=0;this.groom=2}}
@@ -630,7 +619,7 @@ function settle(m){ // 경기 종료 후 경험·기록·보상
  const df=m.op.rating-teamRating();
  if(r.win){S.mor=cl(S.mor+4+(df>5?3:0),0,100);fameUp((m.ty==='prac'?.12:.4)+(df>5?.5:0));if(m.ty!=='prac')S.money+=15}else if(!r.draw)S.mor=cl(S.mor-(df>5?1.5:3.5)*(capOn('fire')?.5:1),0,100);
  if(m.ty==='lg'){const L=S.lg,row=L.tb[0],o=L.tb.find(x=>x.id===m.op.id);row.rs+=r.me;row.ra+=r.op;o.rs+=r.op;o.ra+=r.me;if(r.draw)row.d++,o.d++;else if(r.win)row.w++,o.l++;else row.l++,o.w++;
-  const oth=L.op.filter(i=>i!==m.op.id);const sh=shuf(oth);for(let i=0;i+1<sh.length;i+=2){const w=aiWin(sh[i],sh[i+1])?0:1,x=ri(2,9),y=ri(0,x-1),A=L.tb.find(t=>t.id===sh[i+w]),B=L.tb.find(t=>t.id===sh[i+1-w]);A.w++;B.l++;A.rs+=x;A.ra+=y;B.rs+=y;B.ra+=x}
+  const oth=L.op.filter(i=>i!==m.op.id);const sh=shuf(oth);for(let i=0;i+1<sh.length;i+=2){const g=aiGame(sh[i],sh[i+1]),w=g.w?0:1,x=Math.max(...g.sc),y=Math.min(...g.sc),A=L.tb.find(t=>t.id===sh[i+w]),B=L.tb.find(t=>t.id===sh[i+1-w]);A.w++;B.l++;A.rs+=x;A.ra+=y;B.rs+=y;B.ra+=x}
   L.n++;if(L.n===6){L.done=1;S.ranks[L.h]=sortTb(L).findIndex(x=>x.id===S.sid)+1;rep.rank=S.ranks[L.h];if(rep.rank<=4)S.rd4=(S.rd4||0)+1;if(rep.rank===1){fameUp(3);S.money+=80}logIt(`${L.name} ${L.h?'후반기':'전반기'} ${rep.rank}위`)}}
  if(m.ty==='cup'){S.tour.myEnd=r.win?null:RDN(m.rd);cupRound(r);if(r.win)fameUp(.5);if(r.win&&S.tour.alive.length>1)queueCup();else{S.q=[];S.tour.out=1;while(S.tour.alive.length>1)cupRound(null);cupEnd();rep.cupDone=1;rep.champ=S.tour.champ===S.sid;rep.awards=S.tour.id==='dragonq'?[]:cupAwards(rep.champ,S.tour.myEnd==='결승')}}else S.q.shift();
  if(m.ty==='kj')rep.kj=kjSettle(r,m,rep);

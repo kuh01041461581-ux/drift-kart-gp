@@ -1,0 +1,109 @@
+// ── 동작 전환 층 (motion layer) ───────────────────────────────────────────
+// 자세가 어디서 오든(자세 값, 모션캡처, 달리기) 마지막에 한 번 거치는 층. 선수 모델(M3.Fig)마다 상태 하나를 둔다.
+//  1) 관성 보간: 자세의 출처가 바뀌면 직전 자세·속도와의 차이를 '덧셈 몫'으로 떼어 두고, 임계 감쇠 용수철로 0.2~0.3초에 걸쳐 0으로 줄인다.
+//     새 동작은 처음부터 제 속도로 흐르고 차이만 사라지므로 멈칫하거나 튀지 않는다. 골반은 세계 좌표로 다뤄 몸 위치·방향이 갑자기 바뀌어도 이어진다.
+//  2) 가감속 한계: 몸이 낼 수 없는 가속은 덧셈 몫으로 흡수해 출발과 멈춤이 둥글어진다.
+//  3) 보폭 맞춤: 달리기 모션의 진행을 실제로 움직인 거리로 돌린다.
+//  4) 발 디딤: 땅에 닿은 발은 세계 좌표에 붙들고 두 마디 역운동학으로 다리를 푼다. 몸이 떠나가면 발을 들어 옮겨 딛는다(미끄러지지 않고 잔걸음).
+// 유니티로 옮길 때: step()의 1)·2)는 HumanPoseHandler나 Animation Job 뒤에, 4)는 OnAnimatorIK나 TwoBoneIK로 그대로 옮길 수 있다. three.js에 기대는 것은 벡터·사원수 계산뿐이다.
+const ML=(()=>{
+const T=window.THREE;if(!T)return{};
+const C={wj:11,wArm:10,wPel:9.5,wPos:13,wY:22,acc:52,accY:95,lockIn:.036,lockOut:.062,maxPose:.15,maxClip:.24,yawMax:.55,vmax:13};
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),UP=V(0,1,0);
+const JN=['spine_01','spine_02','spine_03','neck_01','head','clavicle_l','upperarm_l','lowerarm_l','hand_l','clavicle_r','upperarm_r','lowerarm_r','hand_r','thigh_l','calf_l','foot_l','ball_l','thigh_r','calf_r','foot_r','ball_r'];
+const ARM=/^(clav|upper|lower|hand)/;
+// 발을 땅에 붙이지 않는 자세(누움·미끄러짐·공중)와, 팔이 원본 그대로 빨라야 하는 모션
+const FREE=/^(dive|slide|hslide|scatch|fly|hop|over|jump|jmpC|hug)/,FAST=/^(throw|throwS|pit|swing|bunt)/;
+const t={a:Q(),b:Q(),c:Q(),d:Q(),y:Q(),v:V(),w:V(),u:V(),k:V(),m:new T.Matrix4(),e:new T.Euler(),m2:V()};
+const lg=(q,o)=>{let w=q.w,s=1;if(w<0){w=-w;s=-1}const l=Math.hypot(q.x,q.y,q.z);if(l<1e-7)return o.set(2*s*q.x,2*s*q.y,2*s*q.z);const a=2*Math.atan2(l,w)*s/l;return o.set(q.x*a,q.y*a,q.z*a)};
+const ex=(v,q)=>{const a=v.length();if(a<1e-7)return q.set(v.x/2,v.y/2,v.z/2,1).normalize();const s=Math.sin(a/2)/a;return q.set(v.x*s,v.y*s,v.z*s,Math.cos(a/2))};
+const spr=(x,v,w,dt)=>{const e=Math.exp(-w*dt);for(const k of['x','y','z']){const c=v[k]+w*x[k];x[k]=(x[k]+c*dt)*e;v[k]=(v[k]-w*c*dt)*e}};
+const cap=(v,m)=>{const l=v.length();if(l>m)v.multiplyScalar(m/l);return v};
+const J_=()=>({r:Q(),o:Q(),x:V(),v:V(),wr:V(),wo:V(),p:0,on:0});
+function mk(f){return f.L_={ok:0,j:JN.map(J_),pel:J_(),pr:V(),po:V(),vr:V(),vo:V(),x:V(),v:V(),ft:{l:foot(),r:foot()},drop:0,flag:0,src:null,ct:0,ph:Math.random(),sp:0,still:0,rp:V(),rq:Q(),lean:V(),ac:V()}}
+const foot=()=>({s:0,p:V(),o:V(),yaw:0,oy:0,lf:0,lx:0,lz:0,u:0,d:.2,a:V(),ay:0,an:0,out:V(),t:0});
+const on=f=>f.L_||mk(f),reset=f=>{if(f.L_)f.L_.ok=0},flag=f=>{if(f.L_)f.L_.flag=1};
+// 관절 하나. q는 이번 프레임의 원래 자세, 돌려주는 값은 이어 붙인 자세(q에 덮어쓴다)
+function joint(j,q,dt,w,cut,lim){
+ const W=t.v;lg(t.a.copy(j.r).conjugate().premultiply(q),W).divideScalar(dt); // 원본의 각속도
+ if(j.p){j.v.copy(j.wo).sub(W);cap(j.v,C.vmax);if(j.v.dot(j.x)>0)j.v.multiplyScalar(.45);j.p=0;j.wr.copy(W)}
+ const kink=t.w.copy(W).sub(j.wr).length();
+ if(cut||kink>lim){ex(t.u.copy(j.wo).multiplyScalar(dt*.8),t.b).multiply(j.o);lg(t.c.copy(q).conjugate().premultiply(t.b),j.x);j.p=1;j.on=1}
+ else{j.wr.copy(W);if(j.on){spr(j.x,j.v,w,dt);if(j.x.lengthSq()<1e-7&&j.v.lengthSq()<1e-5){j.on=0;j.x.set(0,0,0);j.v.set(0,0,0)}}}
+ j.r.copy(q);if(j.on)q.premultiply(ex(j.x,t.b)).normalize();
+ lg(t.a.copy(j.o).conjugate().premultiply(q),j.wo).divideScalar(dt);cap(j.wo,20);j.o.copy(q)}
+const yq=(f,y)=>t.y.setFromAxisAngle(UP,y*(f.mir<0?-1:1));
+// 몸 위치(root)를 옮기는 일을 하되, 보이는 골반은 제자리에 둔다
+function keep(f,fn){const L=f.L_,P=f.bones.pelvis,g=f.root;if(!L||!L.ok)return fn();g.updateMatrix();const w=V().copy(P.position).applyMatrix4(g.matrix),q=Q().copy(yq(f,g.rotation.y)).multiply(P.quaternion);P.position.copy(L.rp);P.quaternion.copy(L.rq);fn();g.updateMatrix();P.position.copy(w).applyMatrix4(t.m.copy(g.matrix).invert());P.quaternion.copy(yq(f,g.rotation.y).conjugate()).multiply(q)}
+// 뼈가 밖에서 바뀌었을 때(좌타자가 좌우를 되돌릴 때) 지금 모습을 이어받는다
+function adopt(f){const L=f.L_;if(!L||!L.ok)return;const Z=j=>{j.on=j.p=0;for(const k of['x','v','wr','wo'])j[k].set(0,0,0)};JN.forEach((n,i)=>{const j=L.j[i];Z(j);j.r.copy(f.bones[n].quaternion);j.o.copy(j.r)});const j=L.pel;Z(j);j.r.copy(yq(f,f.root.rotation.y)).multiply(f.bones.pelvis.quaternion);j.o.copy(j.r);L.mir=f.mir;L.flag=1;L.rp.x*=-1;const r=L.rq;r.set(r.x,-r.y,-r.z,r.w);const a=L.ft.l;L.ft.l=L.ft.r;L.ft.r=a}
+// 달리기 모션의 한 바퀴 보폭(m)
+// (디딘 발이 뒤로 밀리는 속도로 잰 값: 조깅은 표시 길이의 .87배, 전력 질주는 .90배)
+const stride=(f,c)=>c.len*(c.k==='run'?.90:.87)*(f.R.l.lt+f.R.l.lk)*f.sy;
+// 두 모션에서 왼발이 땅에 닿는 때를 맞추는 차이. 조깅과 질주를 오갈 때 발이 엇갈리지 않는다
+const PH=k=>k==='run'?.29:0,cph=(L,k)=>(L.ph+PH(k))%1;
+function run(f,amp,MO){const L=on(f),v=L.sp;let k=f.cl?.c.k;const hi=k==='run'?4.0:4.7;k=v>hi||!L.ok&&amp>.72?'run':'jog';const c=MO[k];f.clip(k,cph(L,k)*c.n/c.fps,{loop:1});f.rnf=1;return f}
+function pre(f,dt){const L=f.L_,c=f.cl;if(!L||!c||!f.rnf||!c.c.len)return;const S=stride(f,c.c)*Math.min(1,.62+.38*L.sp/(c.c.k==='run'?5.2:3.0));L.ph=(L.ph+Math.max(L.sp,.7)*dt/S)%1;c.t=cph(L,c.c.k)*c.c.n/c.c.fps}
+function step(f,dt){
+ const L=on(f),J=f.bones,P=J.pelvis,g=f.root,c=f.cl,src=c?c.c:0,nm=f.nm||'';
+ // 서 있는 동안에도 무게를 천천히 옮긴다. 발은 붙들려 있어 몸만 흔들린다
+ {const w=(!c||!f.rnf&&!f.au&&c.t===L.ct&&!c.c.lift)&&!f.air&&!FREE.test(nm)&&L.sp<.6?1:0;L.sw=(L.sw||0)+(w-(L.sw||0))*(1-Math.exp(-2.5*dt));L.tm=(L.tm||f.ph*3)+dt;if(L.sw>.01){const a=L.tm*(1.25+f.ph*.05);P.position.x+=Math.sin(a)*.024*L.sw;P.position.z+=Math.sin(a*.63+1)*.013*L.sw;P.position.y-=(1-Math.cos(a*2))*.005*L.sw}}
+ L.rp.copy(P.position);L.rq.copy(P.quaternion);g.updateMatrix();
+ const pw=t.k.copy(P.position).applyMatrix4(g.matrix),pq=t.d.copy(yq(f,g.rotation.y)).multiply(P.quaternion);
+ if(L.ok&&(pw.distanceToSquared(L.pr)>1.7||L.mir!==f.mir||L.rig!==f.rig))L.ok=0;
+ if(!L.ok){L.ok=1;L.mir=f.mir;L.rig=f.rig;L.flag=0;L.src=src;L.ct=c?c.t:0;L.sp=0;L.drop=0;L.lean.set(0,0,0);
+  JN.forEach((n,i)=>{const j=L.j[i];j.r.copy(J[n].quaternion);j.o.copy(j.r);j.on=j.p=0;for(const k of['x','v','wr','wo'])j[k].set(0,0,0)});const j=L.pel;j.r.copy(pq);j.o.copy(pq);j.on=j.p=0;for(const k of['x','v','wr','wo'])j[k].set(0,0,0);L.pr.copy(pw);L.po.copy(pw);for(const k of['vo','x'])L[k].set(0,0,0);for(const s of['l','r']){const F=L.ft[s];F.s=0;F.o.set(0,0,0);F.oy=0;F.t=0}return}
+ // 출처가 바뀌었나: 모션이 달라졌거나, 같은 모션의 시간이 건너뛰었나
+ let cut=L.flag||src!==L.src;if(!cut&&c&&!c.o.loop&&Math.abs(c.t-L.ct)>dt*3+.05)cut=1;L.flag=0;L.src=src;L.ct=c?c.t:0;
+ const fast=c&&FAST.test(c.c.k),lim=fast?70:c?26:16;
+ // 골반 위치(세계): 원래 자리를 제 속도로 뒤쫓되 몸이 낼 수 있는 가속(C.acc)을 넘지 않는다. 원래 자리가 뛰거나 한 프레임 멈칫해도 몸은 둥글게 이어진다
+ {const dv=/^(dive|slide|scatch)/.test(nm),w=(f.rw>.25||f.rwR>.25)&&L.er&&!f.air&&(dv||!FREE.test(nm))?1:0,mx=dv?.95:.42,k=1-Math.exp(-(w?11:5)*dt);L.ra=L.ra||V();if(w){t.w.copy(L.er).add(L.ra);const l=Math.hypot(t.w.x,t.w.z);if(l>mx){t.w.x*=mx/l;t.w.z*=mx/l}t.w.y=Math.max(-.22,Math.min(.03,t.w.y));L.ra.lerp(t.w,k)}else L.ra.multiplyScalar(1-k);L.er=null}
+ {const vr=t.v.copy(pw).sub(L.pr).divideScalar(dt),h=Math.hypot(vr.x,vr.z);if(h>11){vr.x*=11/h;vr.z*=11/h}vr.y=Math.max(-6,Math.min(6,vr.y));L.pr.copy(pw);pw.add(L.ra);
+  const A=fast&&!cut?C.acc*2.4:C.acc,w=C.wPos,ax=w*w*(pw.x-L.po.x-L.vo.x*dt)+2*w*(vr.x-L.vo.x),az=w*w*(pw.z-L.po.z-L.vo.z*dt)+2*w*(vr.z-L.vo.z),l=Math.hypot(ax,az),q=l>A?A/l:1,ay=Math.max(-C.accY,Math.min(C.accY,C.wY*C.wY*(pw.y-L.po.y-L.vo.y*dt)+2*C.wY*(vr.y-L.vo.y)));
+  L.vn=L.vn||V();L.vn.set(L.vo.x+ax*q*dt,L.vo.y+ay*dt,L.vo.z+az*q*dt)}
+ const po=pw.copy(L.po).addScaledVector(L.vn,dt);const vo=t.u.copy(po).sub(L.po).divideScalar(dt);{const k=1-Math.exp(-14*dt),ax=(vo.x-L.vo.x)/dt,az=(vo.z-L.vo.z)/dt;L.ac.x+=(Math.max(-14,Math.min(14,ax))-L.ac.x)*(1-Math.exp(-7*dt));L.ac.z+=(Math.max(-14,Math.min(14,az))-L.ac.z)*(1-Math.exp(-7*dt));L.vo.copy(vo);const s=Math.hypot(vo.x,vo.z);L.sp+=(s-L.sp)*k}L.po.copy(po);
+ joint(L.pel,pq,dt,C.wPel,cut,fast?70:14);
+ const pl0=t.c.copy(P.quaternion).conjugate();P.position.copy(po).applyMatrix4(t.m.copy(g.matrix).invert());P.quaternion.copy(yq(f,g.rotation.y).conjugate()).multiply(pq);
+ if(f.bat&&f.bat.visible&&f.bk_){const d=pl0.premultiply(P.quaternion);f.bat.position.sub(L.rp).applyQuaternion(d).add(P.position);f.bat.quaternion.premultiply(d)}
+ for(let i=0;i<JN.length;i++){const n=JN[i];joint(L.j[i],J[n].quaternion,dt,ARM.test(n)?C.wArm:C.wj,cut,i>12&&c&&c.c.con?22:lim)}
+ // 가속하면 앞으로, 멈추려 하면 뒤로 기운다. 굽은 길에서는 안쪽으로 기운다
+ if(c&&c.c.len&&f.rnf||L.lean.lengthSq()>1e-5){const run=c&&f.rnf?1:0,y=g.rotation.y,ax=L.ac.x*Math.cos(y)-L.ac.z*Math.sin(y),az=L.ac.x*Math.sin(y)+L.ac.z*Math.cos(y);const k=1-Math.exp(-6*dt);L.lean.x+=(run*Math.max(-.16,Math.min(.17,az*.016))-L.lean.x)*k;L.lean.z+=(run*Math.max(-.12,Math.min(.12,-ax*.014*(f.mir<0?-1:1)))-L.lean.z)*k;t.e.set(L.lean.x,0,L.lean.z);t.a.setFromEuler(t.e);J.spine_01.quaternion.premultiply(t.b.copy(P.quaternion).conjugate().multiply(t.a).multiply(P.quaternion))}
+ feet(f,L,dt,nm,c,fast)}
+// ── 발 디딤 ──
+const H={h:V(),k:V(),a:V(),b:V(),th:Q(),ca:Q(),fo:Q(),d1:V(),d2:V(),tg:V(),D:V(),pole:V(),n1:V(),n2:V(),wa:V(),wb:V(),q:Q(),i:new T.Matrix4()};
+function feet(f,L,dt,nm,c,fast){
+ const J=f.bones,P=J.pelvis,g=f.root,R=f.R,sc=f.sy,free=f.air||FREE.test(nm)||f.nofoot,loco=!!(c&&c.c.len&&f.rnf),sp=Math.hypot(L.vo.x,L.vo.z);L.still=sp<.25?L.still+dt:0;H.i.copy(g.matrix).invert();const G={};let need=0;
+ for(const s of['l','r']){const o=G[s]=L['g'+s]=L['g'+s]||{h:V(),k:V(),a:V(),th:Q(),ca:Q(),fo:Q(),wa:V(),wb:V(),tg:V(),dy:0};
+  o.th.copy(P.quaternion).multiply(J['thigh_'+s].quaternion);o.ca.copy(o.th).multiply(J['calf_'+s].quaternion);o.fo.copy(o.ca).multiply(J['foot_'+s].quaternion);
+  o.h.copy(J['thigh_'+s].position).applyQuaternion(P.quaternion).add(P.position);o.k.copy(J['calf_'+s].position).applyQuaternion(o.th).add(o.h);o.a.copy(J['foot_'+s].position).applyQuaternion(o.ca).add(o.k);
+  o.wb.copy(J['ball_'+s].position).applyQuaternion(o.fo).add(o.a).applyMatrix4(g.matrix);o.wa.copy(o.a).applyMatrix4(g.matrix);
+  // 베이스를 밟고 받는 자세: 뒤에 남긴 발을 베이스 모서리(f.pin)에 댄다
+  {const on_=f.pin&&/^(stretch|digout)/.test(nm)&&s===(nm.endsWith('~')?'l':'r')?1:0;o.pw=(o.pw||0)+(on_-(o.pw||0))*(1-Math.exp(-14*dt));if(o.pw>.01&&f.pin){let dx=f.pin[0]-o.wa.x,dz=f.pin[1]-o.wa.z;const l=Math.hypot(dx,dz);if(l<1.1){const k=o.pw*Math.min(1,.62/Math.max(.01,l));dx*=k;dz*=k;o.wa.x+=dx;o.wa.z+=dz;o.wb.x+=dx;o.wb.z+=dz;o.sh=1}}else o.sh=0}
+  const F=L.ft[s],O=L.ft[s==='l'?'r':'l'],gy=g.position.y,ha=o.wa.y-gy-R[s].an*sc,hb=o.wb.y-gy-(R[s].an+R[s].bl.y)*sc,lo=Math.min(ha,hb),tip=(z=>z*z*(3-2*z))(Math.max(0,Math.min(1,(ha-hb)/.055))),hl=Math.hypot(o.wb.x-o.wa.x,o.wb.z-o.wa.z),yk=Math.max(0,Math.min(1,(hl-.05)/.07)),ry=Math.atan2(o.wb.x-o.wa.x,o.wb.z-o.wa.z);/* 발끝이 땅을 향해 서 있으면 발 방향을 알 수 없으므로 돌리지 않는다 */
+  const ref=t.m2.copy(o.wa).lerp(o.wb,tip);F.t+=dt;let ox=F.o.x,oz=F.o.z,oy=F.oy,lift=0;
+  // 붙든 발에서 원래 자세 발까지의 어긋남
+  const near=a=>{while(a>Math.PI)a-=6.28319;while(a<-Math.PI)a+=6.28319;return a};
+  if(F.s===1){if(F.an!==tip){const q=tip-F.an,dx=o.wb.x-o.wa.x,dz=o.wb.z-o.wa.z,cs=Math.cos(F.oy),sn=Math.sin(F.oy);F.p.x+=(dx*cs+dz*sn)*q;F.p.z+=(-dx*sn+dz*cs)*q;F.an=tip}ox=F.p.x-ref.x;oz=F.p.z-ref.z;oy=near(F.yaw-ry)*yk;const e=Math.hypot(ox,oz),still=L.still>.18;
+   if(free||lo>(loco?.075:C.lockOut)&&(loco||c||lo>.10)){F.s=0;F.t=0}
+   else if(loco){if(e>.34){F.s=0;F.t=0}}
+   else{const m=fast?C.maxClip:still?.055:C.maxPose,ym=still?.30:C.yawMax;if((e>m||Math.abs(oy)>ym)&&(O.s!==2||e>m*2.2)&&(F.t>.05||e>.3)){F.s=2;F.u=0;F.t=0;F.a.set(ox,0,oz);F.ay=oy;F.d=fast?Math.max(.16,Math.min(.28,e*.34)):Math.max(.13,Math.min(.30,e*.34),Math.min(.27,.26-.035*sp));F.hh=Math.min(.12,.05+e*.14+sp*.012)}}}
+  if(F.s===2){F.u+=dt/F.d;const u=Math.min(1,F.u),w=(z=>z*z*(3-2*z))(Math.max(0,Math.min(1,(u-.10)/.80))),r=(1-u)*F.d,lead=Math.min(.20,sp*.075),vx=sp>.05?L.vo.x/sp:0,vz=sp>.05?L.vo.z/sp:0;
+   // 옮겨 딛을 자리: 몸이 가는 쪽으로 조금 앞서 딛는다. 어긋남은 몸이 움직인 만큼 뒤로 밀리므로 함께 셈한다
+   F.a.x-=L.vo.x*dt;F.a.z-=L.vo.z*dt;ox=F.a.x*(1-w)+vx*lead*w;oz=F.a.z*(1-w)+vz*lead*w;oy=F.ay*(1-w);lift=4*u*(1-u)*F.hh;if(free){F.s=0}else if(u>=1){F.s=1;F.t=0;F.an=tip;F.p.copy(ref);F.p.x+=ox;F.p.z+=oz;F.yaw=ry+oy}}
+  else if(F.s===0){const k=Math.exp(-(loco?13:9)*dt);ox=F.o.x*k;oz=F.o.z*k;oy=F.oy*k;const fv=Math.hypot(ref.x-F.lx,ref.z-F.lz)/dt;/* 공중에서 앞으로 나가는 발은 땅을 스치지 않게 살짝 든다 */const lt_=!free&&fv>1.6?Math.max(0,Math.min(.075,(fv-1.6)*.05)-Math.max(0,lo)):0;F.lf=(F.lf||0)+(lt_-(F.lf||0))*(1-Math.exp(-22*dt));lift=F.lf;if(!free&&lo<(loco?.045:C.lockIn)&&(!loco||F.t>.10&&fv<3.2)){F.lf=0;F.s=1;F.t=0;F.an=tip;F.p.copy(ref);F.p.x+=ox;F.p.z+=oz;F.yaw=ry+oy}}
+  F.lx=ref.x;F.lz=ref.z;if(F.s!==0)F.lf=0;F.o.set(ox,0,oz);F.oy=oy;/* 몸이 낮아져도 발은 땅속으로 들어가지 않는다 */if(!free&&lo<0)lift=Math.max(lift,-lo);o.lift=lift;o.off=o.sh||Math.abs(ox)+Math.abs(oz)>.0008||lift>.001||Math.abs(oy)>.004;
+  o.tg.copy(o.wa);o.tg.x+=ox;o.tg.z+=oz;o.tg.y+=lift;if(oy&&tip){const dx=o.wa.x-o.wb.x,dz=o.wa.z-o.wb.z,cs=Math.cos(oy),sn=Math.sin(oy);o.tg.x+=(dx*cs+dz*sn-dx)*tip;o.tg.z+=(-dx*sn+dz*cs-dz)*tip}
+  o.tg.applyMatrix4(H.i);const dh=Math.hypot(o.tg.x-o.h.x,o.tg.z-o.h.z),LL=(R[s].lt+R[s].lk)*.997,mv=Math.sqrt(Math.max(0,LL*LL-dh*dh));if(o.off&&F.s===1&&!loco)need=Math.max(need,o.h.y-o.tg.y-mv)}
+ // 다리가 모자라면 골반을 조금 낮춘다
+ L.drop+=(Math.max(0,Math.min(.11,need))-L.drop)*(1-Math.exp(-(need>L.drop?26:9)*dt));if(L.drop>.001)P.position.y-=L.drop;
+ for(const s of['l','r']){const o=G[s],F=L.ft[s];if(L.drop>.001)o.h.y-=L.drop,o.k.y-=L.drop,o.a.y-=L.drop;if(!o.off&&L.drop<=.001)continue;const lt=R[s].lt,lk=R[s].lk,d1=H.d1.copy(o.k).sub(o.h),d2=H.d2.copy(o.a).sub(o.k),D=H.D.copy(o.tg).sub(o.h),l=Math.max(Math.abs(lt-lk)+.02,Math.min(D.length(),(lt+lk)*.998));D.normalize();
+  const pole=H.pole.copy(d1);H.n1.copy(d1).add(d2).normalize();pole.addScaledVector(H.n1,-pole.dot(H.n1));const pz=H.n2.set(0,0,1).applyQuaternion(P.quaternion);if(pole.length()<.05)pole.addScaledVector(pz,.05);pole.addScaledVector(D,-pole.dot(D)).normalize();
+  const an=Math.acos(Math.max(-1,Math.min(1,(lt*lt+l*l-lk*lk)/(2*lt*l)))),n1=H.n1.copy(D).multiplyScalar(Math.cos(an)).addScaledVector(pole,Math.sin(an)),n2=H.n2.copy(D).multiplyScalar(l).addScaledVector(n1,-lt).normalize();
+  const th=H.th.setFromUnitVectors(d1.normalize(),n1).multiply(o.th),ca=H.ca.setFromUnitVectors(d2.normalize(),n2).multiply(o.ca),fo=H.fo.setFromAxisAngle(UP,Math.max(-.9,Math.min(.9,F.oy))*(f.mir<0?-1:1)).multiply(o.fo);
+  J['thigh_'+s].quaternion.copy(H.q.copy(P.quaternion).conjugate()).multiply(th);J['calf_'+s].quaternion.copy(H.q.copy(th).conjugate()).multiply(ca);J['foot_'+s].quaternion.copy(H.q.copy(ca).conjugate()).multiply(fo)}}
+// 맨손 처리: 오른팔 두 마디를 풀어 손바닥을 공(f.rtR)에 댄다
+function reachR(f){const J=f.bones,g=f.root,w=f.rwR;g.updateMatrixWorld(true);H.i.copy(g.matrixWorld).invert();const L=(o,n)=>o.setFromMatrixPosition(J[n].matrixWorld).applyMatrix4(H.i),gq=(o,n)=>{o.identity();for(let k=J[n];k&&k.isBone;k=k.parent)o.premultiply(k.quaternion);return o};const S=L(H.h,'upperarm_r'),E=L(H.k,'lowerarm_r'),K=L(H.a,'hand_r'),P=H.b.copy(f.hand('R')).applyMatrix4(H.i),la=S.distanceTo(E),lb=E.distanceTo(K),D=H.D.copy(f.rtR).applyMatrix4(H.i).sub(P).multiplyScalar(w).add(K).sub(S),l=Math.max((la+lb)*.34,Math.min(D.length(),(la+lb)*.985));D.normalize();const d1=H.d1.copy(E).sub(S).normalize(),d2=H.d2.copy(K).sub(E).normalize(),pole=H.pole.set(-.45,-1,-.25);pole.addScaledVector(D,-pole.dot(D)).normalize();const an=Math.acos(Math.max(-1,Math.min(1,(la*la+l*l-lb*lb)/(2*la*l)))),n1=H.n1.copy(D).multiplyScalar(Math.cos(an)).addScaledVector(pole,Math.sin(an)),n2=H.n2.copy(D).multiplyScalar(l).addScaledVector(n1,-la).normalize();const cl=gq(H.q,'clavicle_r'),ua=gq(H.th,'upperarm_r'),fa=gq(H.ca,'lowerarm_r');ua.premultiply(H.fo.setFromUnitVectors(d1,n1));fa.premultiply(H.fo.setFromUnitVectors(d2,n2));J.upperarm_r.quaternion.copy(cl.invert()).multiply(ua);J.lowerarm_r.quaternion.copy(H.fo.copy(ua).invert()).multiply(fa);const Z=f.L_;if(w>.25&&Z&&f.mdt){Z.er=(Z.e_=Z.e_||V()).copy(f.rtR).sub(f.hand('R'));if(Z.er.length()>1.4)Z.er=null}}
+// 뻗은 글러브와 공 사이에 남은 거리
+function gap(f){const L=f.L_;if(!L||f.rw<.25||f.rwR>.1)return;const h=f.hand('L');L.er=(L.e_=L.e_||V()).copy(f.rt).sub(h);if(L.er.length()>1.4)L.er=null}
+return{gap,reachR,C,on,adopt,reset,flag,step,pre,run,keep,FREE}})();
+if(typeof module!=='undefined')module.exports=ML;

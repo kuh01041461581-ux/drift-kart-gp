@@ -902,3 +902,6 @@ img.itl_{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 2
 .vn:has(.vn_.tk_) .vc{bottom:calc(224px + env(safe-area-inset-bottom))}
 /* 가로로 든 휴대폰: 대사창과 선택지를 낮춰 첫 선택지가 화면 위로 잘리지 않게 한다 */
 @media(orientation:landscape) and (max-height:560px){.vn .vn_{min-height:104px;padding:20px 18px 12px;bottom:calc(10px + env(safe-area-inset-bottom))}.vn .vc,.vn:has(.vn_.tk_) .vc{bottom:calc(142px + env(safe-area-inset-bottom));gap:7px!important}.vn .vc button{--pl:40px;min-height:44px;padding:6px 12px 8px calc(var(--pl) + 20px)!important;font-size:16px!important}.vn .vc button::after{font-size:21px}#modal:not(.vn) .btns.opt_{grid-template-columns:1fr 1fr!important}#modal .btns.opt_ .btn.w:not(.sm){grid-column:1/-1}}
+
+/* 발전 단계 덧그림: 지도 그림 위에 같은 크기로 겹친다 */
+.cw>img.ov_{position:absolute;left:0;top:0;pointer-events:none}.fcr_ img.k_{animation:none}.twv_{aspect-ratio:4/3}

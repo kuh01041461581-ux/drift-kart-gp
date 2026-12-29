@@ -1,0 +1,8 @@
+/* 경기를 가른 숫자(js/whyui.js) */
+.pkv_{display:grid;grid-template-columns:104px 1fr;gap:4px 12px;align-items:center;margin:10px 0 2px;padding:8px 0 0;border-top:1px solid #ffffff2e;color:#fff}
+.pkv_ svg{width:104px;height:78px;display:block}
+.pkv_ .g{fill:#2f7d4b}.pkv_ .i{fill:#b98455}.pkv_ .f{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}.pkv_ .w{fill:none;stroke:#ffcf4d;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pkv_>div{display:grid;gap:3px}.pkv_ b{font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}.pkv_ b i{font-style:normal;font-size:14px;margin-left:2px}
+.pkv_ span{font-size:14px;line-height:1.35;color:#d5def2}.pkv_ p{grid-column:1/-1;margin:2px 0 0;font-size:14.5px;line-height:1.45;color:#fff;word-break:keep-all}
+.tmk_ .tmw_{margin:4px 0 0;padding:5px 0 0;border-top:1px solid #ffffff30;max-width:196px;font-size:13.5px;line-height:1.4;color:#fff;word-break:keep-all}
+.wpr_ .whr_{margin:4px 0 0;padding:0;list-style:none}.wpr_ .whr_ li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:5px 0;border-top:1px solid #dfe4ee;font-size:14.5px;line-height:1.45;word-break:keep-all}.wpr_ .whr_ li b{font-weight:700}
