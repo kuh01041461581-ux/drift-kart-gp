@@ -133,4 +133,4 @@ const SIM=(()=>{
  return{set env(e){EN=e||E0},get env(){return EN},xba,ctx,pa,field,fly,flight,fence,K,FK,PH,POS,spot,move}})();
 // 구장 바람: 돔은 잔잔하고, 바닷가와 언덕은 세다. x는 1루 쪽, z는 홈 쪽이 +
 function windOf(m){const v=venOf(m)[0],p=PARK.get(m.pk||v);if(p.dome)return[0,0];const r=seeded('w'+(S?.year||0)+'|'+m.day+'|'+v),[a0,q,k]=p.w,s=(r()+r())*k,u=(r()*2-1),a=q>0?a0+u*Math.PI*(1-q*.8):r()*Math.PI*2;return[Math.sin(a)*s,-Math.cos(a)*s]}
-const windN=w=>{const s=Math.hypot(...w);if(s<.8)return'바람 없음';const a=Math.atan2(w[0],-w[1])*180/Math.PI,b=Math.abs(a);return`${b<30?'가운데 담장 쪽':b>150?'홈 쪽':a>0?(b<100?'오른쪽 담장 쪽':'1루에서 홈 쪽'):(b<100?'왼쪽 담장 쪽':'3루에서 홈 쪽')}으로 ${s.toFixed(1)}m 바람`};
+const windN=w=>{const s=Math.hypot(...w);if(s<.8)return'바람 없음';const a=Math.atan2(w[0],-w[1])*180/Math.PI,b=Math.abs(a);return`${b<30?'가운데 담장 쪽':b>150?'홈 쪽':a>0?(b<100?'오른쪽 담장 쪽':'1루에서 홈 쪽'):(b<100?'왼쪽 담장 쪽':'3루에서 홈 쪽')}으로 초속 ${s.toFixed(1)}m 바람`};

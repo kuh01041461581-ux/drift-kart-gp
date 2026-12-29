@@ -2,13 +2,13 @@
 (()=>{const U={},L={},GIF='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',f0=window.fetch.bind(window);
 const by=s=>{const t=atob(s),n=t.length,b=new Uint8Array(n);for(let i=0;i<n;i++)b[i]=t.charCodeAt(i);return b};
 // 그림 이름 → 묶음 파일
-const pk=n=>{let m;return(m=/^f(\d+)$/.exec(n))?'img/pk/f'+(m[1]/4|0):(m=/^hf?(\d+)$/.exec(n))?'img/pk/h'+(m[1]/5|0):(m=/^sp(\d+)(_\d)?$/.exec(n))?'img/pk/s'+(m[1]/3|0):(m=/^mc(\d+)(_\d)?$/.exec(n))?'img/pk/m'+m[1]:(m=/^ad\d+([sw])$/.exec(n))?'img/pk/a'+m[1]:(m=/^fan(\d+)n?$/.exec(n))?'model/fan/'+m[1]:null};
-const nm=u=>{let m=/^(?:\.\/)?img\/((?:f|hf|h|sp|mc|ad)\d\w*)\.webp(?:#.*)?$/.exec(u);if(m)return pk(m[1])?m[1]:null;m=/^model\/fan\/(\d+n?)\.webp$/.exec(u);return m?'fan'+m[1]:null};
+const pk=n=>{let m;return(m=/^f(\d+)$/.exec(n))?'img/pk/f'+(m[1]/4|0):(m=/^hf?(\d+)$/.exec(n))?'img/pk/h'+(m[1]/5|0):(m=/^sp(\d+)(_\d)?$/.exec(n))?'img/pk/s'+(m[1]/3|0):(m=/^fn(\d+)[b0-3]$/.exec(n))?'img/pk/w'+(m[1]/3|0):(m=/^mc(\d+)(_\d)?$/.exec(n))?'img/pk/m'+m[1]:(m=/^ad\d+([sw])$/.exec(n))?'img/pk/a'+m[1]:(m=/^fan(\d+)n?$/.exec(n))?'model/fan/'+m[1]:null};
+const nm=u=>{let m=/^(?:\.\/)?img\/((?:fn|f|hf|h|sp|mc|ad)\d\w*)\.webp(?:#.*)?$/.exec(u);if(m)return pk(m[1])?m[1]:null;m=/^model\/fan\/(\d+n?)\.webp$/.exec(u);return m?'fan'+m[1]:null};
 const D=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
 const swap=()=>document.querySelectorAll('img[data-n]').forEach(e=>{const u=U[e.dataset.n];if(u&&D.get.call(e).startsWith(GIF))D.set.call(e,u)});
 const load=(k,t=0)=>L[k]=L[k]||f0(k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{for(const n in j)if(n!=='b'&&!U[n])U[n]=URL.createObjectURL(new Blob([by(j[n])],{type:'image/webp'}));swap();return j}).catch(e=>{delete L[k];if(t<2)return new Promise(r=>setTimeout(r,900)).then(()=>load(k,t+1));throw e});
 Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:true,get(){return D.get.call(this)},set(v){const n=typeof v==='string'?nm(v):null;this._w=n;if(!n)return D.set.call(this,v);this.dataset.n=n;if(U[n])return D.set.call(this,U[n]);load(pk(n)).then(()=>{if(this._w!==n)return;U[n]?D.set.call(this,U[n]):this.dispatchEvent(new Event('error'))},()=>this._w===n&&this.dispatchEvent(new Event('error')))}});
-const RX=/<img\b([^>]*?)\ssrc=(["'])(img\/(?:f|hf|h|sp|mc|ad)\d\w*\.webp(?:#\d*)?)\2/g,rw=s=>typeof s==='string'&&s.includes('img/')?s.replace(RX,(a,b,q,u)=>{const n=nm(u);if(!n)return a;if(!U[n])load(pk(n)).catch(()=>0);return`<img data-n="${n}"${b} src=${q}${U[n]||GIF+'#'+n}${q}`}):s;
+const RX=/<img\b([^>]*?)\ssrc=(["'])(img\/(?:fn|f|hf|h|sp|mc|ad)\d\w*\.webp(?:#\d*)?)\2/g,rw=s=>typeof s==='string'&&s.includes('img/')?s.replace(RX,(a,b,q,u)=>{const n=nm(u);if(!n)return a;if(!U[n])load(pk(n)).catch(()=>0);return`<img data-n="${n}"${b} src=${q}${U[n]||GIF+'#'+n}${q}`}):s;
 const H=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{...H,set(v){H.set.call(this,rw(v))}});
 const ia=Element.prototype.insertAdjacentHTML;Element.prototype.insertAdjacentHTML=function(p,s){return ia.call(this,p,rw(s))};
 // 3D 모델(.bin)은 공개 링크에서도 뜨도록 같은 이름의 .json에 담아 두었다
