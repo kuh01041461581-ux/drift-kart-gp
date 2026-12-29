@@ -5,6 +5,7 @@
 //  2) 가감속 한계: 몸이 낼 수 없는 가속은 덧셈 몫으로 흡수해 출발과 멈춤이 둥글어진다.
 //  3) 보폭 맞춤: 달리기 모션의 진행을 실제로 움직인 거리로 돌린다.
 //  5) 비켜 가기(space): 두 몸이 겹칠 것 같으면 덜 바쁜 쪽이 옆으로 비킨다. 매 프레임 자세를 정하기 전에 한 번 부른다.
+//  6) 출발과 멈춤(run): 달리기 앞뒤에 실제로 뛰어나가고 멈춰 서는 기록을 끼운다. 시간이 아니라 온 거리·남은 거리로 장면을 고른다.
 //  4) 발 디딤: 땅에 닿은 발은 세계 좌표에 붙들고 두 마디 역운동학으로 다리를 푼다. 몸이 떠나가면 발을 들어 옮겨 딛는다(미끄러지지 않고 잔걸음).
 // 유니티로 옮길 때: step()의 1)·2)는 HumanPoseHandler나 Animation Job 뒤에, 4)는 OnAnimatorIK나 TwoBoneIK로 그대로 옮길 수 있다. three.js에 기대는 것은 벡터·사원수 계산뿐이다.
 const ML=(()=>{
@@ -43,8 +44,19 @@ function adopt(f){const L=f.L_;if(!L||!L.ok)return;const Z=j=>{j.on=j.p=0;for(co
 const stride=(f,c)=>c.len*(c.k==='run'?.90:.87)*(f.R.l.lt+f.R.l.lk)*f.sy;
 // 두 모션에서 왼발이 땅에 닿는 때를 맞추는 차이. 조깅과 질주를 오갈 때 발이 엇갈리지 않는다
 const PH=k=>k==='run'?.29:0,cph=(L,k)=>(L.ph+PH(k))%1;
-function run(f,amp,MO){const L=on(f),v=L.sp;let k=f.cl?.c.k;const hi=k==='run'?4.0:4.7;k=v>hi||!L.ok&&amp>.72?'run':'jog';const c=MO[k];f.clip(k,cph(L,k)*c.n/c.fps,{loop:1});f.rnf=1;return f}
-function pre(f,dt){const L=f.L_,c=f.cl;if(!L||!c||!f.rnf||!c.c.len)return;const S=stride(f,c.c)*Math.min(1,.62+.38*L.sp/(c.c.k==='run'?5.2:3.0));L.ph=(L.ph+Math.max(L.sp,.7)*dt/S)%1;c.t=cph(L,c.c.k)*c.c.n/c.c.fps}
+// 출발과 멈춤: 서 있다 달려 나가는 첫 네댓 걸음과 달리다 멈춰 서는 마지막 두세 걸음은, 한 바퀴를 되풀이하는 달리기 모션으로는 만들 수 없다.
+// 실제로 사람이 뛰어나가고(st) 멈춰 서고(sp) 급히 서는(spq) 기록을 앞뒤에 끼운다. 장면은 '몇 미터 왔나, 몇 미터 남았나'로 고르므로 발이 미끄러지지 않고 도착 시각도 그대로다.
+// 부르는 쪽이 매 프레임 f.rd={g:온 거리, l:남은 거리, st:출발을 쓸까, sp:멈춤을 쓸까(이름)}을 넣어 준다. 멈춤 동작의 발 순서에 맞게 그 앞 몇 걸음의 보폭을 조금 늘이거나 줄인다(w).
+const tAt=(c,x)=>{const d=c.d,v=x*1000;if(v<=d[0])return 0;let a=0,b=c.n-1;while(b-a>1){const m=(a+b)>>1;if(d[m]<v)a=m;else b=m}return(a+Math.min(1,(v-d[a])/Math.max(1,d[b]-d[a])))/c.fps},wr=x=>{x-=Math.floor(x);return x>.5?x-1:x},LE={sp:[1.10,2.45],spq:[1.95,3.30]};
+// 멈춤 동작으로 들어갈 자리: 남은 거리 1.1~2.45m 사이에서, 그때의 발 순서가 지금 달리는 발과 가장 잘 맞는 곳을 고른다(좌우를 바꾼 동작까지 함께 본다)
+function entry(R,c,S,cur,Sr,lo,hi){const D=c.d[c.n-1]/1000*S;let m=9,o=null;for(let e=lo;e<=hi+.001;e+=.09){const le=Math.min(e*S,R.l),adv=(R.l-le)/Sr,q=c.ph[Math.min(c.n-1,Math.round(tAt(c,(D-le)/S)*c.fps))];for(const h of[0,.5]){const df=wr(q-cur-adv+h),w=Math.abs(df)-Math.min(.17*adv,Math.abs(df))+Math.abs(df)*.05;if(w<m){m=w;o={le,sd:h?-1:1,w:adv>.03?Math.max(-.17,Math.min(.17,df/adv)):0,er:m}}}if(R.l<=e*S)break}return o}
+function ends(f,L,R,MO){const S=(f.R.l.lt+f.R.l.lk)*f.sy/.792,v=L.sp;if(R.s===undefined){R.s=R.st&&v<1.6?1:0;R.m=Math.random()<.5?'':'~';R.L=R.g+R.l;R.w=0}const go=(c,t)=>{f.clip(c.k,t,{dm:1,fade:.2});f.rnf=1;return 1};let cur=(L.ph+PH('run'))%1;
+ const st=R.s===1?MO['st'+R.m]:null,t0=st?tAt(st,R.g/S):0;if(st)cur=st.ph[Math.min(st.n-1,Math.round(t0*st.fps))];
+ if(R.sp){const c=MO[R.sp],[a,b]=LE[R.sp],lo=Math.min(a,R.L*.42/S),hi=Math.min(b,R.L*.62/S);if(!R.e&&R.l<11){const Sr=stride(f,MO.run)*Math.min(1,.62+.38*v/5.2),o=entry(R,c,S,cur,Sr,lo,hi);if(o){R.w=st?0:o.w;if(R.l<=o.le+.02||R.l<=lo*S){R.sd=o.sd;R.e=1}}}
+  if(R.e){R.w=0;const D=c.d[c.n-1]/1000*S;return go(MO[R.sp+(R.sd>0?'':'~')],tAt(c,(D-R.l)/S))}}
+ if(st){if(R.g/S<st.d[st.n-1]/1000)return go(st,t0);R.s=2;L.ph=(st.ph[st.n-1]-PH('run')+1)%1}return 0}
+function run(f,amp,MO){const L=on(f),v=L.sp;if(f.rd&&MO.st&&L.ok&&ends(f,L,f.rd,MO))return f;let k=f.cl?.c.k;const hi=k==='run'?4.0:4.7;k=v>hi||!L.ok&&amp>.72?'run':'jog';const c=MO[k];f.clip(k,cph(L,k)*c.n/c.fps,{loop:1});f.rnf=1;return f}
+function pre(f,dt){const L=f.L_,c=f.cl;if(!L||!c||!f.rnf||!c.c.len)return;const S=stride(f,c.c)*Math.min(1,.62+.38*L.sp/(c.c.k==='run'?5.2:3.0));L.ph=(L.ph+Math.max(L.sp,.7)*dt/S*(1+(f.rd?f.rd.w||0:0)))%1;c.t=cph(L,c.c.k)*c.c.n/c.c.fps}
 function step(f,dt){
  const L=on(f),J=f.bones,P=J.pelvis,g=f.root,c=f.cl,src=c?c.c:0,nm=f.nm||'';
  // 서 있는 동안에도 무게를 천천히 옮긴다. 발은 붙들려 있어 몸만 흔들린다
@@ -55,7 +67,7 @@ function step(f,dt){
  if(!L.ok){L.ok=1;L.mir=f.mir;L.rig=f.rig;L.flag=0;L.src=src;L.ct=c?c.t:0;L.sp=0;L.drop=0;L.lean.set(0,0,0);if(L.av){L.av.set(0,0,0);L.sv.set(0,0,0);L.pp.copy(pw)}
   JN.forEach((n,i)=>{const j=L.j[i];j.r.copy(J[n].quaternion);j.o.copy(j.r);j.on=j.p=0;for(const k of['x','v','wr','wo'])j[k].set(0,0,0)});const j=L.pel;j.r.copy(pq);j.o.copy(pq);j.on=j.p=0;for(const k of['x','v','wr','wo'])j[k].set(0,0,0);L.pr.copy(pw);L.po.copy(pw);for(const k of['vo','x'])L[k].set(0,0,0);for(const s of['l','r']){const F=L.ft[s];F.s=0;F.o.set(0,0,0);F.oy=0;F.t=0}return}
  // 출처가 바뀌었나: 모션이 달라졌거나, 같은 모션의 시간이 건너뛰었나
- let cut=L.flag||src!==L.src;if(!cut&&c&&!c.o.loop&&Math.abs(c.t-L.ct)>dt*3+.05)cut=1;L.flag=0;L.src=src;L.ct=c?c.t:0;
+ let cut=L.flag||src!==L.src;if(!cut&&c&&!c.o.loop&&!c.o.dm&&Math.abs(c.t-L.ct)>dt*3+.05)cut=1;L.flag=0;L.src=src;L.ct=c?c.t:0;
  const fast=c&&FAST.test(c.c.k),lim=fast?70:c?26:16;
  // 골반 위치(세계): 원래 자리를 제 속도로 뒤쫓되 몸이 낼 수 있는 가속(C.acc)을 넘지 않는다. 원래 자리가 뛰거나 한 프레임 멈칫해도 몸은 둥글게 이어진다
  {const dv=/^(dive|slide|scatch)/.test(nm),w=(f.rw>.25||f.rwR>.25)&&L.er&&!f.air&&(dv||!FREE.test(nm))?1:0,mx=dv?.95:.42,k=1-Math.exp(-(w?11:5)*dt);L.ra=L.ra||V();if(w){t.w.copy(L.er).add(L.ra);const l=Math.hypot(t.w.x,t.w.z);if(l>mx){t.w.x*=mx/l;t.w.z*=mx/l}t.w.y=Math.max(-.22,Math.min(.03,t.w.y));L.ra.lerp(t.w,k)}else L.ra.multiplyScalar(1-k);L.er=null}
@@ -86,7 +98,7 @@ function space(figs,run,dt){
 // ── 발 디딤 ──
 const H={h:V(),k:V(),a:V(),b:V(),th:Q(),ca:Q(),fo:Q(),d1:V(),d2:V(),tg:V(),D:V(),pole:V(),n1:V(),n2:V(),wa:V(),wb:V(),q:Q(),i:new T.Matrix4()};
 function feet(f,L,dt,nm,c,fast){
- const J=f.bones,P=J.pelvis,g=f.root,R=f.R,sc=f.sy,free=f.air||FREE.test(nm)||f.nofoot,loco=!!(c&&c.c.len&&f.rnf),sp=Math.hypot(L.vo.x,L.vo.z);L.still=sp<.25?L.still+dt:0;H.i.copy(g.matrix).invert();const G={};let need=0;
+ const J=f.bones,P=J.pelvis,g=f.root,R=f.R,sc=f.sy,free=f.air||FREE.test(nm)||f.nofoot||!!(c&&c.t<c.c.pt),loco=!!(c&&(c.c.len||c.c.d&&!f.au)&&f.rnf),sp=Math.hypot(L.vo.x,L.vo.z);L.still=sp<.25?L.still+dt:0;H.i.copy(g.matrix).invert();const G={};let need=0;
  for(const s of['l','r']){const o=G[s]=L['g'+s]=L['g'+s]||{h:V(),k:V(),a:V(),th:Q(),ca:Q(),fo:Q(),wa:V(),wb:V(),tg:V(),dy:0};
   o.th.copy(P.quaternion).multiply(J['thigh_'+s].quaternion);o.ca.copy(o.th).multiply(J['calf_'+s].quaternion);o.fo.copy(o.ca).multiply(J['foot_'+s].quaternion);
   o.h.copy(J['thigh_'+s].position).applyQuaternion(P.quaternion).add(P.position);o.k.copy(J['calf_'+s].position).applyQuaternion(o.th).add(o.h);o.a.copy(J['foot_'+s].position).applyQuaternion(o.ca).add(o.k);
@@ -105,7 +117,7 @@ function feet(f,L,dt,nm,c,fast){
    // 옮겨 딛을 자리: 몸이 가는 쪽으로 조금 앞서 딛는다. 어긋남은 몸이 움직인 만큼 뒤로 밀리므로 함께 셈한다
    F.a.x-=L.vo.x*dt;F.a.z-=L.vo.z*dt;ox=F.a.x*(1-w)+vx*lead*w;oz=F.a.z*(1-w)+vz*lead*w;oy=F.ay*(1-w);lift=4*u*(1-u)*F.hh;if(free){F.s=0}else if(u>=1){F.s=1;F.t=0;F.an=tip;F.p.copy(ref);F.p.x+=ox;F.p.z+=oz;F.yaw=ry+oy}}
   else if(F.s===0){const k=Math.exp(-(loco?13:9)*dt);ox=F.o.x*k;oz=F.o.z*k;oy=F.oy*k;const fv=Math.hypot(ref.x-F.lx,ref.z-F.lz)/dt;/* 공중에서 앞으로 나가는 발은 땅을 스치지 않게 살짝 든다 */const lt_=!free&&fv>1.6?Math.max(0,Math.min(.075,(fv-1.6)*.05)-Math.max(0,lo)):0;F.lf=(F.lf||0)+(lt_-(F.lf||0))*(1-Math.exp(-22*dt));lift=F.lf;if(!free&&lo<(loco?.045:C.lockIn)&&(!loco||F.t>.10&&fv<3.2)){F.lf=0;F.s=1;F.t=0;F.an=tip;F.p.copy(ref);F.p.x+=ox;F.p.z+=oz;F.yaw=ry+oy}}
-  F.lx=ref.x;F.lz=ref.z;if(F.s!==0)F.lf=0;F.o.set(ox,0,oz);F.oy=oy;/* 몸이 낮아져도 발은 땅속으로 들어가지 않는다 */if(!free&&lo<0)lift=Math.max(lift,-lo);o.lift=lift;o.off=o.sh||Math.abs(ox)+Math.abs(oz)>.0008||lift>.001||Math.abs(oy)>.004;
+  F.lx=ref.x;F.lz=ref.z;if(F.s!==0)F.lf=0;F.o.set(ox,0,oz);F.oy=oy;/* 몸이 낮아져도 발은 땅속으로 들어가지 않는다 */if(lo<0&&(!free||!f.air))lift=Math.max(lift,-lo);o.lift=lift;o.off=o.sh||Math.abs(ox)+Math.abs(oz)>.0008||lift>.001||Math.abs(oy)>.004;
   o.tg.copy(o.wa);o.tg.x+=ox;o.tg.z+=oz;o.tg.y+=lift;if(oy&&tip){const dx=o.wa.x-o.wb.x,dz=o.wa.z-o.wb.z,cs=Math.cos(oy),sn=Math.sin(oy);o.tg.x+=(dx*cs+dz*sn-dx)*tip;o.tg.z+=(-dx*sn+dz*cs-dz)*tip}
   o.tg.applyMatrix4(H.i);const dh=Math.hypot(o.tg.x-o.h.x,o.tg.z-o.h.z),LL=(R[s].lt+R[s].lk)*.997,mv=Math.sqrt(Math.max(0,LL*LL-dh*dh));if(o.off&&F.s===1&&!loco)need=Math.max(need,o.h.y-o.tg.y-mv)}
  // 다리가 모자라면 골반을 조금 낮춘다

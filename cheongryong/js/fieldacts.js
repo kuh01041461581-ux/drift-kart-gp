@@ -64,6 +64,8 @@ const ACT=[
 {id:'g-one',n:'글러브 한 손 포구',s:'gb',pos:'IF P',w:4,c:{dir:'front',sk:[45,199],err:0,h:[0,.6]},p:'field_o',pk:.34},
 {id:'g-short',n:'쇼트바운드 걷어 내기',s:'gb',pos:'IF P',w:5,c:{dir:'front',h:[0,.30],sk:[35,199],err:0},p:'field_s'},
 {id:'g-high',n:'가슴께 큰 바운드',s:'gb',pos:'IF P',w:30,c:{dir:'front',h:[.85,3]},p:'field_h',pk:.30},
+{id:'g-chop',n:'머리 높이로 튄 공 서서 받기',s:'gb',pos:'IF P C',w:300,c:{dir:'front|fore|back|charge',h:[1.30,3]},p:'up',lead:.30,pk:.42,to:{run:0,sl:0}},
+{id:'g-chest',n:'옆으로 가며 가슴 높이로 받기',s:'gb',pos:'IF P C',w:80,c:{dir:'fore|back|charge',h:[.80,1.30]},p:'field_h',pk:.34,to:{run:0,sl:0}},
 {id:'g-hopthr',n:'잡고 뛰며 던지기',s:'gb',pos:'IF',w:4,c:{dir:'front',hurry:[.55,1],err:0,dp:0},p:'field',pk:.30,to:{hop:.16,s:.16,rt:1.5}},
 {id:'g-pcb',n:'강습 타구 잡아채기',s:'gb',pos:'P',w:9,c:{tm:[0,.75],h:[.3,2]},p:'pcb',lead:.22,pk:.46},
 {id:'g-prefl',n:'투수 앞 땅볼 낮게 받기',s:'gb',pos:'P',w:6,c:{h:[0,.5]},p:'field_o',pk:.44},
