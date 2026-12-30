@@ -17,3 +17,19 @@
 .itg_{margin:14px 0 2px;font-size:14px;color:inherit;opacity:.72}
 @media(min-width:700px),(orientation:landscape) and (max-height:560px){#modal .mb .seg.chs_{display:none!important}.chp,.chp[data-v=x]{display:grid;gap:4px;background:none;grid-template-columns:repeat(4,1fr);align-items:start}.chp>img,.chp canvas,.chp .k{display:block}.chp .x{display:block}.xph_{height:min(38vh,300px)}.xmd_{gap:4px}.xmd_ button{min-height:32px;font-size:13px}.chp .chnv_,.chp[data-v=x] .chnv_{top:min(28vh,220px)}}
 @media(orientation:landscape) and (max-height:560px){#modal .mb .chb_{display:none}.chp canvas,.chp>img,.chp .k img{height:50vh}.xph_{height:calc(50vh - 72px)}.xmd_ button{min-height:30px;font-size:12.5px}}
+.bdy7_{white-space:nowrap}
+.chsz_{position:absolute;left:8px;bottom:8px;padding:6px 10px;background:#0b1426c9;color:#fff;font:600 13px/1.1 var(--k-f)}
+/* 휴대폰 가로: 사진은 세로 3:4 그대로 세 칸, 표정은 얼굴 옆에 단추를 세운다(사진 캔버스를 위아래로 자르면 윗부분이 비는 기기가 있다) */
+@media(orientation:landscape) and (max-height:560px) and (min-width:760px){.chp,.chp[data-v=x]{grid-template-columns:37.5vh 37.5vh 1fr 37.5vh}.chp .x{display:grid!important;grid-template-columns:minmax(0,46vh) minmax(96px,1fr);gap:6px}.xph_{height:50vh}.xmd_{margin:0;gap:4px;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}.xmd_ button{min-height:0;padding:0 2px}.chkn_{left:4px;right:4px;top:4px;padding:5px 6px;text-align:center;font-size:11px}}
+/* 7.5 장면 사진 한 장이 화면을 채우는 대화. 세로에서는 위쪽 절반, 가로에서는 왼쪽에 두고 나머지는 흐린 같은 사진 */
+#modal.vn .wd_{background:#0b1426;overflow:hidden}
+#modal.vn .wd_>i{position:absolute;inset:-7%;background:var(--wd) 50% 40%/cover;filter:blur(24px) brightness(.58) saturate(.95)}
+#modal.vn .wd_>img{position:absolute;left:0;top:0;width:100%;height:min(54vh,118vw);object-fit:cover;object-position:50% 20%;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000);animation:wdin_ .5s ease-out both}
+#modal.vn .same_ .wd_>img,.calm #modal.vn .wd_>img{animation:none}
+@keyframes wdin_{from{opacity:0;transform:scale(1.035)}}
+@media(orientation:landscape){#modal.vn .wd_>img{width:68%;height:100%;object-position:50% 16%;-webkit-mask:linear-gradient(90deg,#000 78%,#0000);mask:linear-gradient(90deg,#000 78%,#0000)}}
+.msg_{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+.msg_>*{display:grid;gap:1px;padding:0;border:0;background:none;text-align:left;color:inherit;font-family:inherit}
+.msg_ i{aspect-ratio:3/2!important;background-size:cover!important;border-radius:6px!important}
+.msg_ .no i{opacity:.8}.msg_>p{grid-column:1/-1;margin:4px 0}
+@media(min-width:700px){.msg_{grid-template-columns:repeat(6,minmax(0,1fr))}}
