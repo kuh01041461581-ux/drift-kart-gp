@@ -58,6 +58,7 @@ function ends(f,L,R,MO){const S=(f.R.l.lt+f.R.l.lk)*f.sy/.792,v=L.sp;if(R.s===un
  if(st){if(R.g/S<st.d[st.n-1]/1000)return go(st,t0);R.s=2;L.ph=(st.ph[st.n-1]-PH('run')+1)%1}return 0}
 function run(f,amp,MO){const L=on(f),v=L.sp;if(f.rd&&MO.st&&L.ok&&ends(f,L,f.rd,MO))return f;let k=f.cl?.c.k;const hi=k==='run'||k==='spr'?4.0:4.7,hs=k==='spr'?5.2:5.9;k=MO.spr&&v>hs?'spr':v>hi||!L.ok&&amp>.72?'run':'jog';const c=MO[k];f.clip(k,cph(L,k)*c.n/c.fps,{loop:1});f.rnf=1;return f}
 function pre(f,dt){const L=f.L_,c=f.cl;if(!L||!c||!f.rnf||!c.c.len)return;const S=sLen(f,c.c,L.sp);L.ph=(L.ph+Math.max(L.sp,.7)*dt/S*(1+(f.rd?f.rd.w||0:0)))%1;c.t=cph(L,c.c.k)*c.c.n/c.c.fps}
+const PO_=V(),VO_=V();
 function step(f,dt){
  const L=on(f),J=f.bones,P=J.pelvis,g=f.root,c=f.cl,src=c?c.c:0,nm=f.nm||'';
  // 서 있는 동안에도 무게를 천천히 옮긴다. 발은 붙들려 있어 몸만 흔들린다
@@ -74,9 +75,11 @@ function step(f,dt){
  // 골반 위치(세계): 원래 자리를 제 속도로 뒤쫓되 몸이 낼 수 있는 가속(C.acc)을 넘지 않는다. 원래 자리가 뛰거나 한 프레임 멈칫해도 몸은 둥글게 이어진다
  {const dv=/^(dive|slide|scatch)/.test(nm),w=(f.rw>.25||f.rwR>.25)&&L.er&&!f.air&&(dv||!FREE.test(nm))?1:0,mx=dv?.95:.42,k=1-Math.exp(-(w?11:5)*dt);L.ra=L.ra||V();if(w){t.w.copy(L.er).add(L.ra);const l=Math.hypot(t.w.x,t.w.z);if(l>mx){t.w.x*=mx/l;t.w.z*=mx/l}t.w.y=Math.max(-.22,Math.min(.03,t.w.y));L.ra.lerp(t.w,k)}else L.ra.multiplyScalar(1-k);L.er=null}
  {const vr=t.v.copy(pw).sub(L.pr).divideScalar(dt),h=Math.hypot(vr.x,vr.z);if(h>11){vr.x*=11/h;vr.z*=11/h}vr.y=Math.max(-6,Math.min(6,vr.y));L.pr.copy(pw);pw.add(L.ra);if(L.av)pw.add(L.av);
-  const A=fast&&!cut?C.acc*2.4:C.acc,w=C.wPos,ax=w*w*(pw.x-L.po.x-L.vo.x*dt)+2*w*(vr.x-L.vo.x),az=w*w*(pw.z-L.po.z-L.vo.z*dt)+2*w*(vr.z-L.vo.z),l=Math.hypot(ax,az),q=l>A?A/l:1,ay=Math.max(-C.accY,Math.min(C.accY,C.wY*C.wY*(pw.y-L.po.y-L.vo.y*dt)+2*C.wY*(vr.y-L.vo.y)));
-  L.vn=L.vn||V();L.vn.set(L.vo.x+ax*q*dt,L.vo.y+ay*dt,L.vo.z+az*q*dt)}
- const po=pw.copy(L.po).addScaledVector(L.vn,dt);const vo=t.u.copy(po).sub(L.po).divideScalar(dt);{const k=1-Math.exp(-14*dt),ax=(vo.x-L.vo.x)/dt,az=(vo.z-L.vo.z)/dt;L.ac.x+=(Math.max(-14,Math.min(14,ax))-L.ac.x)*(1-Math.exp(-7*dt));L.ac.z+=(Math.max(-14,Math.min(14,az))-L.ac.z)*(1-Math.exp(-7*dt));L.vo.copy(vo);const s=Math.hypot(vo.x,vo.z);L.sp+=(s-L.sp)*k}L.po.copy(po);
+  const A=fast&&!cut?C.acc*2.4:C.acc,w=C.wPos,wy=C.wY,n=Math.max(1,Math.ceil(dt*60-.01)),h_=dt/n;PO_.copy(L.po);VO_.copy(L.vo);
+  /* 화면이 느려도 튕기지 않게 잘게 나눠 셈한다. 목표는 지난 장 자리에서 이번 자리로 고르게 옮겨 간다 */
+  for(let i=1;i<=n;i++){const r=dt-i*h_,ax=w*w*(pw.x-vr.x*r-PO_.x-VO_.x*h_)+2*w*(vr.x-VO_.x),az=w*w*(pw.z-vr.z*r-PO_.z-VO_.z*h_)+2*w*(vr.z-VO_.z),l=Math.hypot(ax,az),q=l>A?A/l:1,ay=Math.max(-C.accY,Math.min(C.accY,wy*wy*(pw.y-vr.y*r-PO_.y-VO_.y*h_)+2*wy*(vr.y-VO_.y)));
+   VO_.x+=ax*q*h_;VO_.y+=ay*h_;VO_.z+=az*q*h_;PO_.addScaledVector(VO_,h_)}}
+ const po=pw.copy(PO_);const vo=t.u.copy(VO_);{const k=1-Math.exp(-14*dt),ax=(vo.x-L.vo.x)/dt,az=(vo.z-L.vo.z)/dt;L.ac.x+=(Math.max(-14,Math.min(14,ax))-L.ac.x)*(1-Math.exp(-7*dt));L.ac.z+=(Math.max(-14,Math.min(14,az))-L.ac.z)*(1-Math.exp(-7*dt));L.vo.copy(vo);const s=Math.hypot(vo.x,vo.z);L.sp+=(s-L.sp)*k}L.po.copy(po);
  joint(L.pel,pq,dt,C.wPel,cut,fast?70:14);{const a=Math.atan2(2*(pq.x*pq.z+pq.w*pq.y)*(f.mir<0?-1:1),1-2*(pq.x*pq.x+pq.y*pq.y));let d=a-(L.pyl??a);if(d>Math.PI)d-=6.283185307;if(d<-Math.PI)d+=6.283185307;L.pyl=a;L.py=(L.py||0)+d}
  const pl0=t.c.copy(P.quaternion).conjugate();P.position.copy(po).applyMatrix4(t.m.copy(g.matrix).invert());P.quaternion.copy(yq(f,g.rotation.y).conjugate()).multiply(pq);
  if(f.bat&&f.bat.visible&&f.bk_){const d=pl0.premultiply(P.quaternion);f.bat.position.sub(L.rp).applyQuaternion(d).add(P.position);f.bat.quaternion.premultiply(d)}
