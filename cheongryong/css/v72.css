@@ -39,7 +39,6 @@
 #modal.vn .pt_+.nm_{margin-left:-10px;padding-left:15px}
 #modal.vn .pt_ img{position:absolute;width:auto;max-width:none;display:block}
 #modal.vn .pp_ img{width:122%;height:auto;left:-11%;top:-2%}
-#modal.vn .tk4_{background-size:206% 206%;background-position:1.4% 1.4%}
 #modal.vn .mb.same_ .pt_{animation:none}
 @keyframes vnpt_{from{transform:translateY(26px);opacity:0}}
 #modal.vn .mb:has(.pt_) .vc:not(:empty){margin-bottom:10px!important}
