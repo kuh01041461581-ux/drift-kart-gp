@@ -1,0 +1,25 @@
+/* 7.7 — 글자를 '…'나 잘라내기로 숨기지 않는다. 자리가 모자라면 다음 줄로 넘긴다. */
+#bar h2,#dock small,#dock .plate_ small,.mst span,.cmd .bs .oc small,.tml b,.tn_,.cmd .rcw span,.sb .tm span b,.yr>p span,.card b,
+.zb_>p,.lur_ small,#cmd .tml_ button small,#simv tbody td:first-child,.luft_ b,.ptb_ span,.lubc_ small,.ptr_ span small,.sqr_ small,.dpt_ b,
+.plate_ small,#title .tct small,#ld8_ figcaption b,#ld8_ figcaption span,.nln_ small,.r7_ span b,.r7_ span small{
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;
+ max-height:none!important;word-break:keep-all;overflow-wrap:anywhere}
+/* 선수 이름 옆 꼬리표: 줄이지 말고 통째로, 좁으면 아랫줄로 */
+.fn small{white-space:normal!important;overflow:visible!important}
+.fn small .lb,body .fn small .lb{flex:0 0 auto!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;max-width:none!important}
+.fn small{flex-wrap:wrap!important;row-gap:2px}
+/* 폰 가로의 라인업 창: 아래쪽 선수까지 내려 볼 수 있게 */
+#modal .mb:has(>.lu_){overflow-y:auto!important}
+/* 높이가 낮은 PC 창: 작전 카드를 위로 올리고 작게 해서 한 화면에 다 보이게 */
+@media(min-width:1000px) and (max-height:960px){
+ #match.ask #cmd{display:flex;flex-direction:column}
+ #match.ask #cmd>*{flex-shrink:0}
+ #match.ask #cmd>.ctab{order:-3}
+ #match.ask #cmd>.bs{order:-2;grid-template-columns:repeat(5,1fr)}
+ #match.ask #cmd>.rcw{order:-1}
+ #match.ask #cmd>.bs .oc{min-height:100px!important}
+}
+/* 낮은 PC 창의 선수 카드: 3D 모습을 조금 줄여 아래 정보가 잘려 보이지 않게 */
+@media(min-width:1000px) and (max-height:760px){
+ #modal .nc_ .nv_{height:148px!important;min-height:0!important;flex:none!important}
+}
